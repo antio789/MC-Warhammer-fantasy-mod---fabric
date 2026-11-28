@@ -131,6 +131,7 @@ public class ItemsInit {
     public static final Item Dwarf_shield = register("dwarf_shield", SmallShieldTemplate::new);
     public static final Item Imperial_shield = register("imperial_shield", SmallShieldTemplate::new);
     public static final Item Skaven_shield = register("skaven_shield", SmallShieldTemplate::new);
+    public static final Item test_shield = register("test_shield", ShieldTemplate::new);
 
     public static void registeritems() {
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, WARHAMMER_TAB,
@@ -194,6 +195,7 @@ public class ItemsInit {
             output.accept(new ItemStack(Dwarf_shield));
             output.accept(new ItemStack(Imperial_shield));
             output.accept(new ItemStack(Skaven_shield));
+            output.accept(new ItemStack(test_shield));
 
             output.accept(new ItemStack(warhammermod.utils.Registry.Entityinit.SKAVEN_SPAWN_EGG));
             output.accept(new ItemStack(warhammermod.utils.Registry.Entityinit.Pegasus_SPAWN_EGG));

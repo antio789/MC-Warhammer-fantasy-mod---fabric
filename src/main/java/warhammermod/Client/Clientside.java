@@ -24,6 +24,7 @@ import warhammermod.Client.Render.Item.Model.HighElfShieldModel;
 import warhammermod.Client.Render.Item.Model.RatlingGunModel;
 import warhammermod.Client.Render.Item.Model.RepeaterModel;
 import warhammermod.Client.Render.Item.Model.SkavenShieldModel;
+import warhammermod.Client.Render.Item.PortalShieldSpecialRenderer;
 import warhammermod.Client.Render.Item.RatlingGunSpecialRenderer;
 import warhammermod.Client.Render.Item.RepeaterSpecialRenderer;
 import warhammermod.Client.Render.Item.ShieldSpecialRenderer;
@@ -103,6 +104,8 @@ public class Clientside implements ClientModInitializer {
         SpecialModelRenderers.ID_MAPPER.put(location("ratling_gun"), RatlingGunSpecialRenderer.Unbaked.MAP_CODEC);
         // vanilla-style special renderer for the 5 faction shields (replaces 1.21.3 BuiltinItemRendererRegistry RenderShield)
         SpecialModelRenderers.ID_MAPPER.put(location("shield"), ShieldSpecialRenderer.Unbaked.MAP_CODEC);
+        // test shield with the vanilla end portal effect on the plate
+        SpecialModelRenderers.ID_MAPPER.put(location("portal_shield"), PortalShieldSpecialRenderer.Unbaked.MAP_CODEC);
         ModelLayerRegistry.registerModelLayer(DEShield, DarkElfShieldModel::createLayer);
         ModelLayerRegistry.registerModelLayer(HEShield, HighElfShieldModel::createLayer);
         ModelLayerRegistry.registerModelLayer(EMShield, EmpireShieldModel::createLayer);
