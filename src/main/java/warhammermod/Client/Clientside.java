@@ -17,10 +17,16 @@ import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
 import warhammermod.Client.Render.Entity.Renders.DwarfRenderer;
 import warhammermod.Client.Render.Item.EmptyMagProperty;
+import warhammermod.Client.Render.Item.Model.DarkElfShieldModel;
+import warhammermod.Client.Render.Item.Model.DwarfShieldModel;
+import warhammermod.Client.Render.Item.Model.EmpireShieldModel;
+import warhammermod.Client.Render.Item.Model.HighElfShieldModel;
 import warhammermod.Client.Render.Item.Model.RatlingGunModel;
 import warhammermod.Client.Render.Item.Model.RepeaterModel;
+import warhammermod.Client.Render.Item.Model.SkavenShieldModel;
 import warhammermod.Client.Render.Item.RatlingGunSpecialRenderer;
 import warhammermod.Client.Render.Item.RepeaterSpecialRenderer;
+import warhammermod.Client.Render.Item.ShieldSpecialRenderer;
 import warhammermod.Client.Render.Entity.Renders.Models.DwarfModel;
 import warhammermod.Client.Render.Entity.Renders.Models.SkavenModel;
 import warhammermod.Client.Render.Entity.Renders.PegasusRenderer;
@@ -49,6 +55,11 @@ public class Clientside implements ClientModInitializer {
     public static final ModelLayerLocation Grapeshot = new ModelLayerLocation(location("grapeshot"), "main");
     public static final ModelLayerLocation Repeater = new ModelLayerLocation(location("repeater"), "main");
     public static final ModelLayerLocation RatlingGun = new ModelLayerLocation(location("ratlinggun"), "main");
+    public static final ModelLayerLocation DEShield = new ModelLayerLocation(location("deshield"), "main");
+    public static final ModelLayerLocation HEShield = new ModelLayerLocation(location("heshield"), "main");
+    public static final ModelLayerLocation EMShield = new ModelLayerLocation(location("emshield"), "main");
+    public static final ModelLayerLocation SKShield = new ModelLayerLocation(location("skshield"), "main");
+    public static final ModelLayerLocation DWShield = new ModelLayerLocation(location("dwshield"), "main");
 
     @Override
     public void onInitializeClient() {
@@ -90,6 +101,13 @@ public class Clientside implements ClientModInitializer {
         // special item renderer for the repeater handgun (replaces 1.21.3 BuiltinItemRendererRegistry)
         SpecialModelRenderers.ID_MAPPER.put(location("repeater"), RepeaterSpecialRenderer.Unbaked.MAP_CODEC);
         SpecialModelRenderers.ID_MAPPER.put(location("ratling_gun"), RatlingGunSpecialRenderer.Unbaked.MAP_CODEC);
+        // vanilla-style special renderer for the 5 faction shields (replaces 1.21.3 BuiltinItemRendererRegistry RenderShield)
+        SpecialModelRenderers.ID_MAPPER.put(location("shield"), ShieldSpecialRenderer.Unbaked.MAP_CODEC);
+        ModelLayerRegistry.registerModelLayer(DEShield, DarkElfShieldModel::createLayer);
+        ModelLayerRegistry.registerModelLayer(HEShield, HighElfShieldModel::createLayer);
+        ModelLayerRegistry.registerModelLayer(EMShield, EmpireShieldModel::createLayer);
+        ModelLayerRegistry.registerModelLayer(SKShield, SkavenShieldModel::createLayer);
+        ModelLayerRegistry.registerModelLayer(DWShield, DwarfShieldModel::createLayer);
         ModelLayerRegistry.registerModelLayer(RatlingGun, RatlingGunModel::createLayer);
         // custom gun condition (replaces 1.21.3 "reloading" model predicate)
         ConditionalItemModelProperties.ID_MAPPER.put(location("empty_mag"), EmptyMagProperty.MAP_CODEC);
