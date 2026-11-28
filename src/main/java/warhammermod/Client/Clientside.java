@@ -17,7 +17,9 @@ import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
 import warhammermod.Client.Render.Entity.Renders.DwarfRenderer;
 import warhammermod.Client.Render.Item.EmptyMagProperty;
+import warhammermod.Client.Render.Item.Model.RatlingGunModel;
 import warhammermod.Client.Render.Item.Model.RepeaterModel;
+import warhammermod.Client.Render.Item.RatlingGunSpecialRenderer;
 import warhammermod.Client.Render.Item.RepeaterSpecialRenderer;
 import warhammermod.Client.Render.Entity.Renders.Models.DwarfModel;
 import warhammermod.Client.Render.Entity.Renders.Models.SkavenModel;
@@ -46,6 +48,7 @@ public class Clientside implements ClientModInitializer {
     public static final ModelLayerLocation Grenade = new ModelLayerLocation(location("grenade"), "main");
     public static final ModelLayerLocation Grapeshot = new ModelLayerLocation(location("grapeshot"), "main");
     public static final ModelLayerLocation Repeater = new ModelLayerLocation(location("repeater"), "main");
+    public static final ModelLayerLocation RatlingGun = new ModelLayerLocation(location("ratlinggun"), "main");
 
     @Override
     public void onInitializeClient() {
@@ -86,6 +89,8 @@ public class Clientside implements ClientModInitializer {
     public void registerModelLayer() {
         // special item renderer for the repeater handgun (replaces 1.21.3 BuiltinItemRendererRegistry)
         SpecialModelRenderers.ID_MAPPER.put(location("repeater"), RepeaterSpecialRenderer.Unbaked.MAP_CODEC);
+        SpecialModelRenderers.ID_MAPPER.put(location("ratling_gun"), RatlingGunSpecialRenderer.Unbaked.MAP_CODEC);
+        ModelLayerRegistry.registerModelLayer(RatlingGun, RatlingGunModel::createLayer);
         // custom gun condition (replaces 1.21.3 "reloading" model predicate)
         ConditionalItemModelProperties.ID_MAPPER.put(location("empty_mag"), EmptyMagProperty.MAP_CODEC);
         ModelLayerRegistry.registerModelLayer(Repeater, RepeaterModel::createLayer);
