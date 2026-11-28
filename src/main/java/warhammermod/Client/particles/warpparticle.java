@@ -36,7 +36,10 @@ public class warpparticle extends SingleQuadParticle {
 
     @Override
     public SingleQuadParticle.Layer getLayer() {
-        return SingleQuadParticle.Layer.TRANSLUCENT_TERRAIN;
+        // 1.21.3 used ParticleTextureSheet.PARTICLE_SHEET_TRANSLUCENT (the particle atlas);
+        // in 26.2 that is Layer.TRANSLUCENT. TRANSLUCENT_TERRAIN samples the terrain atlas,
+        // where the warp sprites don't exist -> glitchy look.
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
     @Override
