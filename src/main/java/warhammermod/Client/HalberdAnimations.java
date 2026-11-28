@@ -35,6 +35,8 @@ public final class HalberdAnimations {
         float endingAmount = Ease.inOutExpo(progress(attack, 0.4F, 1.0F));
         poseStack.translate(invert * 0.1F * (startingAmount - middleAmount), -0.075F * (startingAmount - endingAmount), 0.65F * (startingAmount - middleAmount));
         poseStack.mulPose(Axis.XP.rotationDegrees(-100.0F * (startingAmount - endingAmount)));
-        poseStack.translate(-0.3, 0.0F, -0.25F * (endingAmount - middleAmount));
+        // vanilla mirrors the x axis for the left hand via invert (see SpearAnimations.firstPersonAttack:
+        // only x translations carry invert; z stays the same because the mirror plane is sagittal)
+        poseStack.translate(invert * -0.3F, 0.0F, -0.25F * (endingAmount - middleAmount));
     }
 }
