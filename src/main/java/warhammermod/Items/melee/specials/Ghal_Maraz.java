@@ -3,6 +3,7 @@ package warhammermod.Items.melee.specials;
 import java.util.function.Consumer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -23,10 +24,31 @@ import net.minecraft.world.level.Level;
 import org.joml.Vector2f;
 import warhammermod.Items.melee.HammerTemplate;
 import warhammermod.utils.ModEnchantmentHelper;
+import warhammermod.utils.Registry.WHRegistry;
 
 public class Ghal_Maraz extends HammerTemplate {
+    /** ticks of holding right-click after which the charge is "ready" (was not in 1.21.3) */
+    public static final int CHARGE_READY_TICKS = 20;
+
     public Ghal_Maraz(ToolMaterial material, Item.Properties properties, float damage, float attackspeed) {
         super(material, properties, damage, attackspeed);
+    }
+
+    @Override
+    public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int count) {
+        // charge-ready feedback: one-time warpstone particle ring + chime (client side only)
+        if (level.isClientSide() && entity instanceof Player player) {
+            int used = getUseDuration(stack, entity) - count;
+            if (used == CHARGE_READY_TICKS) {
+                level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.NOTE_BLOCK_PLING, SoundSource.PLAYERS, 0.5F, 1.5F);
+                for (int i = 0; i < 24; i++) {
+                    double angle = i * (Math.PI * 2.0 / 24.0);
+                    level.addParticle(WHRegistry.WARP,
+                            player.getX() + Math.cos(angle) * 0.7, player.getY() + 1.0, player.getZ() + Math.sin(angle) * 0.7,
+                            0.0, 0.03, 0.0);
+                }
+            }
+        }
     }
 
     @Override

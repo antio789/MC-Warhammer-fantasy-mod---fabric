@@ -21,8 +21,18 @@ public class WarpBulletEntity extends ProjectileBase {
         super(type, level);
     }
 
+    /** true when fired from the warplock jezzail -> flatter trajectory (-30% drop) */
+    private boolean fromJezzail;
+
     public WarpBulletEntity(Level worldin, LivingEntity shooter, float damageIn, EntityType<? extends ProjectileBase> type, ItemStack stack, ItemStack ammo) {
         super(type, worldin, shooter, ammo, damageIn, stack);
+        this.fromJezzail = stack != null && stack.is(ItemsInit.Warplock_jezzail);
+    }
+
+    @Override
+    protected double getDefaultGravity() {
+        // warplock jezzail: 30% less vertical drop than a normal bullet
+        return this.fromJezzail ? super.getDefaultGravity() * 0.7 : super.getDefaultGravity();
     }
 
     public WarpBulletEntity(LivingEntity shooter, Level world, float damageIn, ItemStack stack) {

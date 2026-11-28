@@ -47,7 +47,19 @@ public class SlingTemplate extends BowItem {
     }
 
     @Override
+    public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int count) {
+        super.onUseTick(level, entity, stack, count);
+        // mirrors the 1.21.3 "pull" model predicate: while drawing, store the pull
+        // progress in the Fireorder component so SlingSpecialRenderer can spin the stone
+        if (level.isClientSide()) {
+            int used = Math.max(getUseDuration(stack, entity) - count, 0);
+            stack.set(WHRegistry.Fireorder, new firecomponent(Math.min(20, used)));
+        }
+    }
+
+    @Override
     public boolean releaseUsing(ItemStack stack, Level world, LivingEntity entity, int timeleft) {
+        stack.set(WHRegistry.Fireorder, firecomponent.DEFAULT);
         if (entity instanceof Player player) {
             boolean shoulduseammo = player.isCreative() || ModEnchantmentHelper.getLevel(world, stack, Enchantments.INFINITY) > 0;
             ItemStack itemstack = findAmmo(player);

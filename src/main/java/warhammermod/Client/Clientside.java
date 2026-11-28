@@ -24,10 +24,12 @@ import warhammermod.Client.Render.Item.Model.HighElfShieldModel;
 import warhammermod.Client.Render.Item.Model.RatlingGunModel;
 import warhammermod.Client.Render.Item.Model.RepeaterModel;
 import warhammermod.Client.Render.Item.Model.SkavenShieldModel;
+import warhammermod.Client.Render.Item.Model.SlingModel;
 import warhammermod.Client.Render.Item.PortalShieldSpecialRenderer;
 import warhammermod.Client.Render.Item.RatlingGunSpecialRenderer;
 import warhammermod.Client.Render.Item.RepeaterSpecialRenderer;
 import warhammermod.Client.Render.Item.ShieldSpecialRenderer;
+import warhammermod.Client.Render.Item.SlingSpecialRenderer;
 import warhammermod.Client.Render.Entity.Renders.Models.DwarfModel;
 import warhammermod.Client.Render.Entity.Renders.Models.SkavenModel;
 import warhammermod.Client.Render.Entity.Renders.PegasusRenderer;
@@ -61,6 +63,7 @@ public class Clientside implements ClientModInitializer {
     public static final ModelLayerLocation EMShield = new ModelLayerLocation(location("emshield"), "main");
     public static final ModelLayerLocation SKShield = new ModelLayerLocation(location("skshield"), "main");
     public static final ModelLayerLocation DWShield = new ModelLayerLocation(location("dwshield"), "main");
+    public static final ModelLayerLocation Sling = new ModelLayerLocation(location("sling"), "main");
 
     @Override
     public void onInitializeClient() {
@@ -106,6 +109,9 @@ public class Clientside implements ClientModInitializer {
         SpecialModelRenderers.ID_MAPPER.put(location("shield"), ShieldSpecialRenderer.Unbaked.MAP_CODEC);
         // test shield with the vanilla end portal effect on the plate
         SpecialModelRenderers.ID_MAPPER.put(location("portal_shield"), PortalShieldSpecialRenderer.Unbaked.MAP_CODEC);
+        // 3D sling (replaces 1.21.3 BuiltinItemRendererRegistry RenderSling)
+        SpecialModelRenderers.ID_MAPPER.put(location("sling"), SlingSpecialRenderer.Unbaked.MAP_CODEC);
+        ModelLayerRegistry.registerModelLayer(Sling, SlingModel::createLayer);
         ModelLayerRegistry.registerModelLayer(DEShield, DarkElfShieldModel::createLayer);
         ModelLayerRegistry.registerModelLayer(HEShield, HighElfShieldModel::createLayer);
         ModelLayerRegistry.registerModelLayer(EMShield, EmpireShieldModel::createLayer);
