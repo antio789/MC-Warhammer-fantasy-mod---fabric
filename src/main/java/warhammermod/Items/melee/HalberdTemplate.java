@@ -9,7 +9,9 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ToolMaterial;
@@ -20,6 +22,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -59,8 +62,29 @@ public class HalberdTemplate extends Item {
         if (itemstack.getDamageValue() >= itemstack.getMaxDamage() - 2) {
             return InteractionResult.FAIL;
         }
+        // if the player is aiming at an item frame, let the frame take the halberd
+        // instead of starting the charge (vanilla only routes entity-aimed clicks to
+        // ItemFrame.interact; a block-aimed click reaches Item.use and would charge)
+        ItemFrame frame = getAimedItemFrame(player);
+        if (frame != null) {
+            if (frame.getItem().isEmpty()) {
+                return frame.interact(player, hand, frame.position());
+            }
+            return InteractionResult.PASS;
+        }
         player.startUsingItem(hand);
         return InteractionResult.CONSUME;
+    }
+
+    private static ItemFrame getAimedItemFrame(Player player) {
+        Vec3 eye = player.getEyePosition();
+        Vec3 look = player.getViewVector(1.0F);
+        double reach = player.entityInteractionRange();
+        Vec3 end = eye.add(look.scale(reach));
+        EntityHitResult hit = ProjectileUtil.getEntityHitResult(player.level(), player, eye, end,
+                player.getBoundingBox().expandTowards(look.scale(reach)).inflate(1.0D),
+                e -> e.isPickable() && !e.isSpectator() && e instanceof ItemFrame, (float) reach);
+        return hit != null ? (ItemFrame) hit.getEntity() : null;
     }
 
     /**
