@@ -47,6 +47,11 @@ public class ShotEntity extends ProjectileBase {
     public void tick() {
         super.tick();
         timer++;
+        // the pellet's damage falloff (damagemodifier = max(-0.3*t + 1.3, 0)) reaches 0 at
+        // timer >= 5 - once it can't deal damage anymore, delete the entity
+        if (damagemodifier(timer) <= 0) {
+            this.discard();
+        }
     }
 
     public boolean modifydamage(double distance) {
