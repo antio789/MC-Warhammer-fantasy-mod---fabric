@@ -153,6 +153,8 @@ public class Ghal_Maraz extends HammerTemplate {
 
     @Override
     public ItemUseAnimation getUseAnimation(ItemStack stack) {
-        return ItemUseAnimation.BOW;
+        // SPEAR routes first-person use to SpearAnimations.firstPersonUse, which
+        // GhalMarazChargeMixin redirects to our half-circle charge animation
+        return ItemUseAnimation.SPEAR;
     }
 }

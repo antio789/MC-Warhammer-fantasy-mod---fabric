@@ -10,7 +10,8 @@
   "client": [
     "client.JezzailFovMixin",
     "client.GunReloadHudMixin",
-    "client.HalberdFirstPersonThrustMixin"
+    "client.HalberdFirstPersonThrustMixin",
+    "client.GhalMarazChargeMixin"
   ],
   "injectors": {
     "defaultRequire": 1
