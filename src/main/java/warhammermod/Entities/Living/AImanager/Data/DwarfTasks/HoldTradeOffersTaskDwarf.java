@@ -78,7 +78,9 @@ public class HoldTradeOffersTaskDwarf extends Behavior<DwarfEntity> {
 
     private void setupOffers(LivingEntity customer, DwarfEntity dwarf) {
         ItemStack itemStack = customer.getMainHandItem();
-        if (!ItemStack.isSameItemSameComponents(itemStack, this.customerHeldStack)) {
+        // customerHeldStack is null after stop()/before the first tick - vanilla ShowTradesToPlayer
+        // null-checks first, because ItemStack.isSameItemSameComponents NPEs on a null argument
+        if (this.customerHeldStack == null || !ItemStack.isSameItemSameComponents(itemStack, this.customerHeldStack)) {
             this.customerHeldStack = itemStack.copy();
             this.offers.clear();
             if (!itemStack.isEmpty()) {
@@ -103,6 +105,9 @@ public class HoldTradeOffersTaskDwarf extends Behavior<DwarfEntity> {
     }
 
     private boolean isPossible(MerchantOffer offer) {
+        if (this.customerHeldStack == null) {
+            return false;
+        }
         boolean matchesA = ItemStack.isSameItem(this.customerHeldStack, offer.getCostA());
         boolean matchesB = ItemStack.isSameItem(this.customerHeldStack, offer.getCostB());
         return matchesA || matchesB;

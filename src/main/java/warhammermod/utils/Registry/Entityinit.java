@@ -49,7 +49,7 @@ public class Entityinit {
         Shotentity = register("shotentity", EntityType.Builder.<ShotEntity>of(ShotEntity::new, MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(20));
         WarpBullet = register("warpbullet", EntityType.Builder.<WarpBulletEntity>of(WarpBulletEntity::new, MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(20));
 
-        SKAVEN = register("skaven", EntityType.Builder.<SkavenEntity>of(SkavenEntity::new, MobCategory.MONSTER).sized(0.6F, 1.6F).clientTrackingRange(10));
+        SKAVEN = register("skaven", EntityType.Builder.<SkavenEntity>of(SkavenEntity::new, MobCategory.MONSTER).notInPeaceful().sized(0.6F, 1.6F).clientTrackingRange(10));
         Pegasus = register("pegasus", EntityType.Builder.<PegasusEntity>of(PegasusEntity::new, MobCategory.CREATURE).sized(1.3964844F, 1.6F).clientTrackingRange(10));
         DWARF = register("dwarf", EntityType.Builder.<DwarfEntity>of(DwarfEntity::new, MobCategory.CREATURE).sized(0.6F, 1.7F).clientTrackingRange(10));
 

@@ -11,6 +11,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.CustomSpawner;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.NaturalSpawner;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.entity.monster.PatrollingMonster;
@@ -34,8 +35,10 @@ public class SkavenPatrolSpawner implements CustomSpawner {
         if (this.nextTick > 0) {
             return;
         }
-        this.nextTick += 1500 + random.nextInt(600);
-        if (world.isBrightOutside() && random.nextInt(1) == 0) {
+        // same spawn cadence as vanilla PatrolSpawner (pillager patrols): every 12000-13200 ticks,
+        // then only 1/5 of those attempts when bright outside
+        this.nextTick += 12000 + random.nextInt(1200);
+        if (world.isBrightOutside() && random.nextInt(5) == 0) {
             int playerlistsize = world.players().size();
             if (playerlistsize < 1) {
                 return;
@@ -51,9 +54,13 @@ public class SkavenPatrolSpawner implements CustomSpawner {
             if (!world.hasChunksAt(mutable.getX() - 10, mutable.getZ() - 10, mutable.getX() + 10, mutable.getZ() + 10)) {
                 return;
             }
+            // same biome/environment gate vanilla patrols use
+            if (!world.environmentAttributes().getValue(EnvironmentAttributes.CAN_PILLAGER_PATROL_SPAWN, mutable)) {
+                return;
+            }
             int patrol_size = 0;
             DifficultyInstance difficulty = world.getCurrentDifficultyAt(mutable);
-            int o = (int) Math.ceil(difficulty.getEffectiveDifficulty()) + 3;
+            int o = (int) Math.ceil(difficulty.getEffectiveDifficulty()) + 1;
             for (int p = 0; p < o; ++p) {
                 ++patrol_size;
                 mutable.setY(world.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, mutable).getY());
