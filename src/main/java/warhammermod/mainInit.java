@@ -2,6 +2,7 @@ package warhammermod;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import warhammermod.Commands.AllParticlesCommand;
 import warhammermod.world.SkavenPatrolSpawner;
 import warhammermod.Enchantements.ModEnchantements;
 import warhammermod.Items.ItemsInit;
@@ -18,5 +19,7 @@ public class mainInit implements ModInitializer {
 
         SkavenPatrolSpawner skavenPatrolSpawner = new SkavenPatrolSpawner();
         ServerTickEvents.START_LEVEL_TICK.register(level -> skavenPatrolSpawner.tick(level, level.isSpawningMonsters()));
+
+        AllParticlesCommand.register();
     }
 }
