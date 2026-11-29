@@ -56,8 +56,8 @@ public class ShotEntity extends ProjectileBase {
 
     public boolean modifydamage(double distance) {
         double modifier = damagemodifier(distance);
-        projectiledamage *= modifier;
-        extradamage *= modifier;
+        projectiledamage = (float) (projectiledamage * modifier);
+        extradamage = (float) (extradamage * modifier);
         return modifier != 0;
     }
 
