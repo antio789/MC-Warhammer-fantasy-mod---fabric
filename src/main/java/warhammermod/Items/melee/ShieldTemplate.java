@@ -4,12 +4,13 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.item.component.BlocksAttacks;
 
 import java.util.List;
 import java.util.Optional;
 
-public class ShieldTemplate extends Item {
+public class ShieldTemplate extends ShieldItem {
     public ShieldTemplate(Item.Properties properties) {
         super(shieldProperties(properties));
     }
