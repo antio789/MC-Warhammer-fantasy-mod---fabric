@@ -9,6 +9,7 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import warhammermod.Client.Render.Entity.Renders.DwarfRenderer;
 
 /**
  * Dwarf model, ported from the 1.21.3 reference DwarfModel (Yarn) to the
@@ -60,6 +61,11 @@ public class DwarfModel<S extends HumanoidRenderState> extends HumanoidModel<S> 
     @Override
     public void setupAnim(S state) {
         super.setupAnim(state);
+        // 1.21.3 DwarfModel: combat arms only while attacking, crossed arms otherwise
+        boolean attacking = state instanceof DwarfRenderer.DwarfRenderState dwarfState && dwarfState.isAttacking;
+        this.villagerArms.visible = !attacking;
+        this.rightArm.visible = attacking;
+        this.leftArm.visible = attacking;
         // villager-style crossed arms
         this.villagerArms.xRot = -0.75F;
         this.villagerArms.z = -0.5F;

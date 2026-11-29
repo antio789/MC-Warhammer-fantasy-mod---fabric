@@ -81,7 +81,8 @@ public class DwarfVillagerTasks {
                 Pair.of(10, AcquirePoi.create(poiType -> poiType.is(PoiTypes.HOME), MemoryModuleType.HOME, false, Optional.of((byte) 14))),
                 Pair.of(10, AcquirePoi.create(poiType -> poiType.is(PoiTypes.MEETING), MemoryModuleType.MEETING_POINT, true, Optional.of((byte) 14))),
                 Pair.of(10, GoToWorkTaskDwarf.create()),
-                Pair.of(10, LoseJobOnSiteLossTaskDwarf.create()));
+                Pair.of(10, LoseJobOnSiteLossTaskDwarf.create()),
+                Pair.of(99, UpdateActivityFromSchedule.create()));
     }
 
     public static ImmutableList<Pair<Integer, ? extends BehaviorControl<? super DwarfEntity>>> createWorkTasks(DwarfProfessionRecord profession, float speed) {

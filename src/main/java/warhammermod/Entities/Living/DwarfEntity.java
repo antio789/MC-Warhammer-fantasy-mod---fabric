@@ -37,8 +37,11 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.behavior.BehaviorControl;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ReputationEventHandler;
 import net.minecraft.world.entity.ai.gossip.GossipContainer;
 import net.minecraft.world.entity.ai.gossip.GossipType;
+import net.minecraft.world.entity.ai.village.ReputationEventType;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.sensing.Sensor;
@@ -82,7 +85,7 @@ import java.util.Optional;
 import java.util.function.BiPredicate;
 import java.util.stream.Collectors;
 
-public class DwarfEntity extends AbstractVillager {
+public class DwarfEntity extends AbstractVillager implements ReputationEventHandler {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     private static final EntityDataAccessor<Integer> Profession = SynchedEntityData.defineId(DwarfEntity.class, EntityDataSerializers.INT);
@@ -685,6 +688,31 @@ public class DwarfEntity extends AbstractVillager {
         }
         if (offer.shouldRewardExp()) {
             this.level().addFreshEntity(new ExperienceOrb(this.level(), this.getX(), this.getY() + 0.5, this.getZ(), i));
+        }
+    }
+
+    @Override
+    public void setLastHurtByMob(@Nullable LivingEntity hurtBy) {
+        if (hurtBy != null && this.level() instanceof ServerLevel serverLevel) {
+            serverLevel.onReputationEvent(ReputationEventType.VILLAGER_HURT, hurtBy, this);
+            if (this.isAlive() && hurtBy instanceof Player) {
+                this.level().broadcastEntityEvent(this, (byte) 13);
+            }
+        }
+        super.setLastHurtByMob(hurtBy);
+    }
+
+    @Override
+    public void onReputationEventFrom(ReputationEventType type, Entity source) {
+        if (type == ReputationEventType.ZOMBIE_VILLAGER_CURED) {
+            this.gossip.add(source.getUUID(), GossipType.MAJOR_POSITIVE, 20);
+            this.gossip.add(source.getUUID(), GossipType.MINOR_POSITIVE, 25);
+        } else if (type == ReputationEventType.TRADE) {
+            this.gossip.add(source.getUUID(), GossipType.TRADING, 2);
+        } else if (type == ReputationEventType.VILLAGER_HURT) {
+            this.gossip.add(source.getUUID(), GossipType.MINOR_NEGATIVE, 25);
+        } else if (type == ReputationEventType.VILLAGER_KILLED) {
+            this.gossip.add(source.getUUID(), GossipType.MAJOR_NEGATIVE, 25);
         }
     }
 
