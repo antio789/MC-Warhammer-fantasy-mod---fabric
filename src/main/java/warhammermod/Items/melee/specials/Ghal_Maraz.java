@@ -1,9 +1,13 @@
 package warhammermod.Items.melee.specials;
 
 import java.util.function.Consumer;
+
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -21,6 +25,7 @@ import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Vector2f;
 import warhammermod.Items.melee.HammerTemplate;
 import warhammermod.utils.ModEnchantmentHelper;
@@ -37,17 +42,9 @@ public class Ghal_Maraz extends HammerTemplate {
     @Override
     public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int count) {
         // charge-ready feedback: one-time warpstone particle ring + chime (client side only)
-        if (level.isClientSide() && entity instanceof Player player) {
+        if ( entity instanceof Player player) {
             int used = getUseDuration(stack, entity) - count;
-            if (used == CHARGE_READY_TICKS) {
-                level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.NOTE_BLOCK_PLING, SoundSource.PLAYERS, 0.5F, 1.5F);
-                for (int i = 0; i < 24; i++) {
-                    double angle = i * (Math.PI * 2.0 / 24.0);
-                    level.addParticle(WHRegistry.WARP,
-                            player.getX() + Math.cos(angle) * 0.7, player.getY() + 1.0, player.getZ() + Math.sin(angle) * 0.7,
-                            0.0, 0.03, 0.0);
-                }
-            }
+            if (!level.isClientSide() && used == CHARGE_READY_TICKS)level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_CLUSTER_FALL, player.getSoundSource(), 0.5F, 1.5F);
         }
     }
 
@@ -59,21 +56,26 @@ public class Ghal_Maraz extends HammerTemplate {
 
     @Override
     public boolean releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
-        if (!(entity instanceof Player player)) return false;
+        if (!(entity instanceof Player player) || getUseDuration(stack, entity)- timeLeft < CHARGE_READY_TICKS) return false;
         applyeffects(stack, player, level);
+        player.getCooldowns().addCooldown(this.getDefaultInstance(), 600);
         boolean hitsomething = false;
+
         if (!level.isClientSide()) {
+            ServerLevel slevel = (ServerLevel)level;
+            Vec3 look = player.getViewVector(1.0F);
+            slevel.sendParticles(ParticleTypes.SWEEP_ATTACK, player.getX() + look.x , player.getEyeY() - 0.4D, player.getZ() + look.z, 4, 0.4D, 0.2D, 0.4D, 0.0D);
             for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, entity.getBoundingBox().inflate(3.0D, 0.25D, 3.0D))) {
                 if (target != player && entity.distanceToSqr(target) < 9.0D) {
                     float damage = (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE);
                     Vector2f vec = calculateVector(player, target);
                     target.knockback(2.5D + ModEnchantmentHelper.getLevel(level, stack, Enchantments.KNOCKBACK), vec.x, vec.y,
                             entity.damageSources().playerAttack(player), damage);
-                    target.hurt(entity.damageSources().playerAttack(player), damage);
+                    target.hurt(entity.damageSources().playerAttack(player), damage*0.8F);
                     hitsomething = true;
                 }
             }
-            stack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
+            stack.hurtAndBreak(30, player, EquipmentSlot.MAINHAND);
         }
         if (hitsomething) {
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_CRIT, player.getSoundSource(), 0.5F, 1.0F);
@@ -128,7 +130,7 @@ public class Ghal_Maraz extends HammerTemplate {
             player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 500, 1));
             player.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 350, 1));
         }
-        player.getCooldowns().addCooldown(this.getDefaultInstance(), 600);
+
     }
 
     @Override

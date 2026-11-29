@@ -86,7 +86,7 @@ public class ItemsInit {
     public static final Item gold_halberd = register("gold_halberd", properties -> new HalberdTemplate(ToolMaterial.GOLD, properties, 4.5F, -2.8F));
 
     public static final Item GreatPick = register("war_pick", properties -> new Great_pick(ToolMaterial.DIAMOND, properties, 5.5F, -2.6F));
-    public static final Item GHAL_MARAZ = register("ghal_maraz", properties -> new Ghal_Maraz(ToolMaterial.NETHERITE, properties.rarity(Rarity.EPIC).durability((int) (ToolMaterial.NETHERITE.durability() * 1.3F)), 10.0F, -2.4F));
+    public static final Item GHAL_MARAZ = register("ghal_maraz", properties -> new Ghal_Maraz(ToolMaterial.NETHERITE, properties.rarity(Rarity.EPIC).durability( 1000), 10.0F, -2.4F));
 
     //ranged weapons
     public static final Item musket = register("musket", properties -> new GunTemplate(properties.durability(420), Cartridge, 40, 1, 13));
