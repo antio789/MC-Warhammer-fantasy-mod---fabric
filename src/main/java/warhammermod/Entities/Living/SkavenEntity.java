@@ -83,7 +83,7 @@ public class SkavenEntity extends PatrollingMonster implements SkavenRangedUser 
     public State getState() {
         if (this.isCharging()) {
             return State.GUN_CHARGE;
-        } else if (this.isAggressive() && (this.getUseItem().getItem() instanceof RatlingGun || this.getUseItem().getItem() instanceof SlingTemplate)) {
+        } else if (this.isAggressive() && (this.getUseItem().getItem() instanceof RatlingGun)) {
             return State.AIMING;
         } else if (this.isAggressive()) {
             return State.ATTACKING;

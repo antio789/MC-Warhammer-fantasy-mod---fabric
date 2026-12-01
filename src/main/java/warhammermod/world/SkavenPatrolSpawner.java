@@ -58,11 +58,9 @@ public class SkavenPatrolSpawner implements CustomSpawner {
             if (!world.environmentAttributes().getValue(EnvironmentAttributes.CAN_PILLAGER_PATROL_SPAWN, mutable)) {
                 return;
             }
-            int patrol_size = 0;
             DifficultyInstance difficulty = world.getCurrentDifficultyAt(mutable);
             int o = (int) Math.ceil(difficulty.getEffectiveDifficulty()) + 1;
             for (int p = 0; p < o; ++p) {
-                ++patrol_size;
                 mutable.setY(world.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, mutable).getY());
                 if (p == 0) {
                     if (!this.spawnSkaven(world, mutable, random, true)) {
