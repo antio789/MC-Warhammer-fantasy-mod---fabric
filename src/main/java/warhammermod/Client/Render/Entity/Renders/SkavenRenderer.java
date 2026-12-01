@@ -14,6 +14,7 @@ public class SkavenRenderer extends HumanoidMobRenderer<SkavenEntity, SkavenRend
     public static class SkavenRenderState extends HumanoidRenderState {
         public String skavenType = "slave";
         public float skavenSize = 1.0F;
+        public SkavenEntity.State skavenState = SkavenEntity.State.NEUTRAL;
     }
 
     private static final Identifier SLAVE = Identifier.fromNamespaceAndPath("warhammermod", "textures/entity/skaven/slave.png");
@@ -38,6 +39,7 @@ public class SkavenRenderer extends HumanoidMobRenderer<SkavenEntity, SkavenRend
         super.extractRenderState(entity, state, partialTick);
         state.skavenType = entity.getSkaventype();
         state.skavenSize = entity.getSkavenSize();
+        state.skavenState = entity.getState();
     }
 
     @Override

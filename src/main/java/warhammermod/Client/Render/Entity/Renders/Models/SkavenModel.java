@@ -1,7 +1,9 @@
 package warhammermod.Client.Render.Entity.Renders.Models;
 
+import net.minecraft.client.model.AnimationUtils;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
@@ -9,6 +11,7 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.util.Mth;
+import warhammermod.Entities.Living.SkavenEntity;
 
 public class SkavenModel extends HumanoidModel<warhammermod.Client.Render.Entity.Renders.SkavenRenderer.SkavenRenderState> {
     public ModelPart tail1;
@@ -69,6 +72,54 @@ public class SkavenModel extends HumanoidModel<warhammermod.Client.Render.Entity
         float ageInTicks = state.ageInTicks;
 
         this.hat.visible = false;
+
+        // arm poses per skaven state, ported from the 1.21.3 SkavenModel.setAngles;
+        // ATTACKING uses the vanilla 26.2 SkeletonModel aggressive pose (arms extended forward)
+        SkavenEntity.State skState = state.skavenState;
+        if (skState == SkavenEntity.State.ATTACKING) {
+            float attackTime = state.attackTime;
+            float attack2 = Mth.sin(attackTime * (float) Math.PI);
+            float attack = Mth.sin((1.0F - (1.0F - attackTime) * (1.0F - attackTime)) * (float) Math.PI);
+            this.rightArm.zRot = 0.0F;
+            this.leftArm.zRot = 0.0F;
+            this.rightArm.yRot = -(0.1F - attack2 * 0.6F);
+            this.leftArm.yRot = 0.1F - attack2 * 0.6F;
+            this.rightArm.xRot = (float) (-Math.PI / 2);
+            this.leftArm.xRot = (float) (-Math.PI / 2);
+            this.rightArm.xRot -= attack2 * 1.2F - attack * 0.4F;
+            this.leftArm.xRot -= attack2 * 1.2F - attack * 0.4F;
+            AnimationUtils.bobArms(this.rightArm, this.leftArm, ageInTicks);
+        } else if (skState == SkavenEntity.State.AIMING) {
+            AnimationUtils.animateCrossbowHold(this.rightArm, this.leftArm, this.head, state.mainArm == HumanoidArm.RIGHT);
+        } else if (skState == SkavenEntity.State.GUN_CHARGE) {
+            this.head.xRot = 0.0F;
+            this.head.yRot = 0.0F;
+            this.rightArm.zRot = Mth.cos(ageInTicks * 1.1F) * 0.01F;
+            this.leftArm.zRot = -Mth.cos(ageInTicks * 1.1F) * 0.01F;
+            if (state.mainArm == HumanoidArm.RIGHT) {
+                this.leftArm.yRot = 0.5F;
+                this.rightArm.yRot = 0.0F;
+                this.rightArm.xRot = -0.5F;
+                this.leftArm.xRot = -1.5F + Mth.cos(ageInTicks * 0.8F) * 0.05F;
+            } else {
+                this.rightArm.yRot = -0.5F;
+                this.leftArm.yRot = 0.0F;
+                this.leftArm.xRot = -0.5F;
+                this.rightArm.xRot = -1.5F + Mth.cos(ageInTicks * 0.8F) * 0.05F;
+            }
+            this.head.xRot += Mth.cos(ageInTicks * 1.1F) * 0.03F;
+        } else {
+            // NEUTRAL: arms at the sides with a slight idle wiggle (1.21.3)
+            this.head.xRot = 0.0F;
+            this.head.yRot = 0.0F;
+            this.rightArm.yRot = 0.0F;
+            this.leftArm.yRot = 0.0F;
+            this.rightArm.xRot = 0.0F;
+            this.leftArm.xRot = 0.0F;
+            this.rightArm.zRot = Mth.cos(ageInTicks * 1.1F) * 0.04F;
+            this.leftArm.zRot = -Mth.cos(ageInTicks * 1.1F) * 0.04F;
+            this.head.xRot += Mth.cos(ageInTicks * 1.1F) * 0.04F;
+        }
 
         float tailAnim = limbSwing < 0.05F ? Mth.cos(ageInTicks * 0.3F) * 0.2F : Mth.cos(limbSwing * 0.6662F) * limbSwingAmount * 0.8F;
         this.tail1.yRot = tailAnim;
