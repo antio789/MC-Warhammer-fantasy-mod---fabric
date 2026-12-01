@@ -6,6 +6,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.item.BowItem;
 import warhammermod.Entities.Living.SkavenEntity;
+import warhammermod.Items.AutogunBase;
 import warhammermod.Items.ranged.RatlingGun;
 import warhammermod.Items.ranged.SlingTemplate;
 import warhammermod.Items.ranged.WarpgunTemplate;
@@ -119,6 +120,14 @@ public class SkavenRangedAttackGoal<T extends SkavenEntity> extends Goal {
             int i;
             if (!canSee && this.seeingTargetTicker < -60) {
                 this.actor.stopUsingItem();
+            } else if (canSee && this.actor.getMainHandItem().getItem() instanceof AutogunBase autogun) {
+                // repeating rifle (ratling gun): keep aiming and fire every FireRate
+                // ticks instead of a single charged shot per draw - the item's own
+                // onUseTick only auto-fires for players, so the mob path needs this
+                i = this.actor.getTicksUsingItem();
+                if (i >= 10 && i % autogun.getFireRate() == 0) {
+                    ((RangedAttackMob) this.actor).performRangedAttack(livingEntity, BowItem.getPowerForTime(i));
+                }
             } else if (canSee && (i = this.actor.getTicksUsingItem()) >= 10) {
                 this.actor.stopUsingItem();
                 ((RangedAttackMob) this.actor).performRangedAttack(livingEntity, BowItem.getPowerForTime(i));
