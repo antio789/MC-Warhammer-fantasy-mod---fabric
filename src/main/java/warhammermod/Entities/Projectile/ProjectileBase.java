@@ -13,7 +13,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.ProjectileDeflection;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -164,10 +163,12 @@ public abstract class ProjectileBase extends AbstractArrow {
                 discard();
             }
         } else {
+            // the hit applied no damage (hurt cooldown, creative/invulnerable target, or the
+            // client-side simulate which always returns false). Vanilla deflects the projectile
+            // here (REVERSE), which made warp bullets bounce off players and fly back into the
+            // shooter at point blank. Warp bullets must never bounce: just stick/discard.
             hitentity.setRemainingFireTicks(intFireticks);
-            this.deflect(ProjectileDeflection.REVERSE, hitentity, net.minecraft.world.entity.EntityReference.of(this.getOwner()), false);
-            this.setDeltaMovement(this.getDeltaMovement().scale(0.2D));
-            if (this.level() instanceof ServerLevel && this.getDeltaMovement().lengthSqr() < 1.0E-7D) {
+            if (this.getcustomPierceLevel() <= 0) {
                 discard();
             }
         }
