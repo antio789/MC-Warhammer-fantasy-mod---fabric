@@ -46,9 +46,14 @@ public class SlingSpecialRenderer implements SpecialModelRenderer<firecomponent>
     public void submit(@Nullable firecomponent fireorder, PoseStack poseStack, SubmitNodeCollector submitNodeCollector,
                        int lightCoords, int overlayCoords, boolean hasFoil, int outlineColor) {
         if (fireorder != null) {
-            this.model.pulling = fireorder.firecount() > 0;
+            int firecount = fireorder.firecount();
+            this.model.pulling = firecount > 0;
             if (this.model.pulling) {
-                this.model.pullRoll += 0.25F * (fireorder.firecount() / 20F);
+                this.model.pullRoll += 0.25F * (firecount / 20F);
+            } else {
+                // not drawn anymore: stop and reset the accumulator so a stale
+                // component value can never keep the stone spinning after release
+                this.model.pullRoll = 0.0F;
             }
         }
         submitNodeCollector.order(0).submitModel(this.model, Unit.INSTANCE, poseStack, TEXTURE, lightCoords, overlayCoords, outlineColor, null);

@@ -50,11 +50,12 @@ public class SlingTemplate extends BowItem {
     public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int count) {
         super.onUseTick(level, entity, stack, count);
         // mirrors the 1.21.3 "pull" model predicate: while drawing, store the pull
-        // progress in the Fireorder component so SlingSpecialRenderer can spin the stone
-        if (level.isClientSide()) {
-            int used = Math.max(getUseDuration(stack, entity) - count, 0);
-            stack.set(WHRegistry.Fireorder, new firecomponent(Math.min(20, used)));
-        }
+        // progress in the Fireorder component so SlingSpecialRenderer can spin the stone.
+        // Set on BOTH sides: the component is networkSynchronized, so the server value
+        // syncs to every client (mob-held slings render from the synced stack) and
+        // releaseUsing's reset to 0 propagates the same way.
+        int used = Math.max(getUseDuration(stack, entity) - count, 0);
+        stack.set(WHRegistry.Fireorder, new firecomponent(Math.min(20, used)));
     }
 
     @Override

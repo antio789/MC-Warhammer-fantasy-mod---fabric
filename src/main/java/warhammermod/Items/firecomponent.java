@@ -10,7 +10,7 @@ public record firecomponent(int firecount) {
     public static final firecomponent DEFAULT = new firecomponent(0);
     public static final Codec<firecomponent> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
-                            ExtraCodecs.POSITIVE_INT.fieldOf("firing").forGetter(firecomponent::firecount)
+                            ExtraCodecs.NON_NEGATIVE_INT.fieldOf("firing").forGetter(firecomponent::firecount)
                     )
                     .apply(instance, firecomponent::new)
     );
