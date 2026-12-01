@@ -9,6 +9,7 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.world.entity.monster.illager.AbstractIllager;
 import warhammermod.Client.Render.Entity.Renders.DwarfRenderer;
 
 /**
@@ -61,12 +62,15 @@ public class DwarfModel<S extends HumanoidRenderState> extends HumanoidModel<S> 
     @Override
     public void setupAnim(S state) {
         super.setupAnim(state);
-        // 1.21.3 DwarfModel: combat arms only while attacking, crossed arms otherwise
-        boolean attacking = state instanceof DwarfRenderer.DwarfRenderState dwarfState && dwarfState.isAttacking;
-        this.villagerArms.visible = !attacking;
-        this.rightArm.visible = attacking;
-        this.leftArm.visible = attacking;
-        // villager-style crossed arms
+        // Vanilla 26.2 IllagerModel pattern: one "arms" (crossed) part plus
+        // right/left arm parts; crossed shown only for CROSSED, combat arms otherwise.
+        AbstractIllager.IllagerArmPose pose = state instanceof DwarfRenderer.DwarfRenderState dwarfState
+                ? dwarfState.armPose : AbstractIllager.IllagerArmPose.CROSSED;
+        boolean crossedArms = pose == AbstractIllager.IllagerArmPose.CROSSED;
+        this.villagerArms.visible = crossedArms;
+        this.rightArm.visible = !crossedArms;
+        this.leftArm.visible = !crossedArms;
+        // villager-style crossed arms pose (1.21.3 DwarfModel)
         this.villagerArms.xRot = -0.75F;
         this.villagerArms.z = -0.5F;
         this.villagerArms.x = 0.0F;

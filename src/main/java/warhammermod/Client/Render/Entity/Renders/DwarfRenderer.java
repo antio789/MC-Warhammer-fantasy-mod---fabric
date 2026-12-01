@@ -2,9 +2,10 @@ package warhammermod.Client.Render.Entity.Renders;
 
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
-import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
+import warhammermod.Client.Render.Entity.Renders.Layers.DwarfItemInHandLayer;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.monster.illager.AbstractIllager;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LightningBolt; // unused placeholder to keep imports minimal
 import warhammermod.Client.Clientside;
@@ -17,7 +18,8 @@ public class DwarfRenderer extends HumanoidMobRenderer<DwarfEntity, DwarfRendere
     public static class DwarfRenderState extends HumanoidRenderState {
         public int profession = 1;
         public int professionLevel = 1;
-        public boolean isAttacking;
+        public boolean isAggressive;
+        public AbstractIllager.IllagerArmPose armPose = AbstractIllager.IllagerArmPose.CROSSED;
         public boolean isMiner;
     }
 
@@ -31,7 +33,7 @@ public class DwarfRenderer extends HumanoidMobRenderer<DwarfEntity, DwarfRendere
 
     public DwarfRenderer(EntityRendererProvider.Context context) {
         super(context, new DwarfModel<>(context.bakeLayer(Clientside.Dwarf)), 0.5F);
-        this.addLayer(new ItemInHandLayer<>(this));
+        this.addLayer(new DwarfItemInHandLayer(this));
         this.addLayer(new DwarfLevelLayer(this));
     }
 
@@ -45,7 +47,10 @@ public class DwarfRenderer extends HumanoidMobRenderer<DwarfEntity, DwarfRendere
         super.extractRenderState(entity, state, partialTick);
         state.profession = entity.getProfessionID();
         state.professionLevel = entity.getProfessionLevel();
-        state.isAttacking = entity.isAggressive();
+        // piglin/zombified-piglin pattern: aggression is the synced Mob flag,
+        // illager pattern: arm pose comes from the entity like IllagerRenderer
+        state.isAggressive = entity.isAggressive();
+        state.armPose = entity.getArmPose();
         state.isMiner = entity.getProfession().equals(
                 warhammermod.Entities.Living.AImanager.Data.DwarfProfessionRecord.Miner);
     }

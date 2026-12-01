@@ -10,7 +10,9 @@ import net.minecraft.world.entity.ai.behavior.Behavior;
 import net.minecraft.world.entity.ai.behavior.EntityTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.MerchantOffer;
 import org.jetbrains.annotations.Nullable;
 import warhammermod.Entities.Living.DwarfEntity;
@@ -114,7 +116,11 @@ public class HoldTradeOffersTaskDwarf extends Behavior<DwarfEntity> {
     }
 
     private static void holdNothing(DwarfEntity dwarf) {
-        dwarf.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+        // restore the profession offhand item (e.g. the warrior's shield) instead of
+        // clearing the slot - vanilla villagers have an empty offhand, but clearing
+        // here would permanently delete the dwarf's offhand equipment
+        Item offhand = dwarf.getProfession().offhanditem();
+        dwarf.setItemSlot(EquipmentSlot.OFFHAND, offhand == null || offhand == Items.AIR ? ItemStack.EMPTY : new ItemStack(offhand));
     }
 
     private static void holdOffer(DwarfEntity dwarf, ItemStack stack) {

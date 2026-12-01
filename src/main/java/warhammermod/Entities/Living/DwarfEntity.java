@@ -51,6 +51,7 @@ import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.monster.illager.AbstractIllager;
 import net.minecraft.world.entity.npc.InventoryCarrier;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.npc.villager.VillagerData;
@@ -335,6 +336,14 @@ public class DwarfEntity extends AbstractVillager implements ReputationEventHand
         }
         this.setItemSlotAndDropWhenKilled(EquipmentSlot.MAINHAND, new ItemStack(prof.mainhainditem()));
         if (prof.offhanditem() != null) this.setItemSlotAndDropWhenKilled(EquipmentSlot.OFFHAND, new ItemStack(prof.offhanditem()));
+    }
+
+    // Vanilla illager pattern (IllagerRenderer reads this into the render state):
+    // ATTACKING while aggressive, CROSSED otherwise - drives the arm visibility
+    // switch in DwarfModel, like piglin/zombified piglin aggression is read from
+    // the synced Mob DATA_MOB_FLAGS flag.
+    public AbstractIllager.IllagerArmPose getArmPose() {
+        return this.isAggressive() ? AbstractIllager.IllagerArmPose.ATTACKING : AbstractIllager.IllagerArmPose.CROSSED;
     }
 
     @Override
