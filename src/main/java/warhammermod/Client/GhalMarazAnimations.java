@@ -34,7 +34,7 @@ public final class GhalMarazAnimations {
         float power = Mth.clamp(timeHeld / Ghal_Maraz.CHARGE_READY_TICKS, 0.0F, 1.0F);
 
         // trident base pose
-        poseStack.translate(invert * -0.5F, 0.2F, 0.1F);
+        poseStack.translate(invert * -0.4F, 0.3F, 0F);
         // the half circle going up, horizontal -> vertical, driven by the charge power
         // (reversed vs. the first version: -ARC at power=0 is horizontal here, 0 at power=1 is vertical)
         poseStack.mulPose(Axis.XP.rotationDegrees(-ARC_DEGREES * (1.0F - power)));
