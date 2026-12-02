@@ -49,6 +49,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.tags.BiomeTags;
 import org.jetbrains.annotations.Nullable;
+import warhammermod.Entities.Living.AImanager.Data.SkavenTypeRecord;
 import warhammermod.Entities.Living.AImanager.RifleAttackGoal;
 import warhammermod.Entities.Living.AImanager.SkavenRangedAttackGoal;
 import warhammermod.Entities.Living.AImanager.SkavenRangedUser;
@@ -119,7 +120,7 @@ public class SkavenEntity extends PatrollingMonster implements SkavenRangedUser 
         if (this.level().getDifficulty() != Difficulty.HARD) {
             i *= 1.5;
         }
-        return (int) (firerate.get(getSkavenTypePosition()) * (double) i);
+        return (int) (getSkavenTypeData().fireRate() * (double) i);
     }
 
     public void reassessWeaponGoal() {
@@ -129,7 +130,7 @@ public class SkavenEntity extends PatrollingMonster implements SkavenRangedUser 
             this.goalSelector.removeGoal(this.RatlingGoal);
             this.goalSelector.removeGoal(this.aiRangedPotion);
             ItemStack item = this.getMainHandItem();
-            int i = firerate.get(getSkavenTypePosition());
+            int i = getSkavenTypeData().fireRate();
             if (this.level().getDifficulty() != Difficulty.HARD) {
                 i *= 1.5;
             }
@@ -169,11 +170,6 @@ public class SkavenEntity extends PatrollingMonster implements SkavenRangedUser 
     private static final EntityDataAccessor<Boolean> CHARGING = SynchedEntityData.defineId(SkavenEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> AIMING = SynchedEntityData.defineId(SkavenEntity.class, EntityDataSerializers.BOOLEAN);
 
-    private static final List<String> Types = List.of(slave, clanrat, stormvermin, gutter_runner, globadier, ratling_gunner);
-    private static final List<Float> SkavenSize = List.of(1F, (1.7F / 1.6F), (1.8F / 1.6F), (1.7F / 1.6F), (1.7F / 1.6F), (1.7F / 1.6F));
-    private static final List<Integer> Spawnchance = List.of(57, 33, 5, 2, 2, 1);
-    private static final List<Float> reinforcementchance = List.of(0.08F, 0.1F, 0.14F, 0F, 0.08F, 0.11F);
-    private static final List<Integer> firerate = List.of(28, 38, 0, 0, 55, 5);
     private static int Skaven_ranged_dropchance = 100;
 
     public static void setSkaven_ranged_dropchance(int skaven_ranged_dropchance) {
@@ -199,12 +195,12 @@ public class SkavenEntity extends PatrollingMonster implements SkavenRangedUser 
         return entityData.get(SkavenType);
     }
 
-    public int getSkavenTypePosition() {
-        return Math.max(Types.indexOf(entityData.get(SkavenType)), 0);
+    public SkavenTypeRecord getSkavenTypeData() {
+        return SkavenTypeRecord.byName(getSkaventype());
     }
 
     public float getSkavenSize() {
-        return SkavenSize.get(Math.max(Types.indexOf(getSkaventype()), 0));
+        return getSkavenTypeData().size();
     }
 
     private void updateSkavenSize() {
@@ -218,18 +214,18 @@ public class SkavenEntity extends PatrollingMonster implements SkavenRangedUser 
 
     private String getrandomtype() {
         int total = 0;
-        for (int x : Spawnchance) {
-            total += x;
+        for (SkavenTypeRecord type : SkavenTypeRecord.ALL) {
+            total += type.spawnChance();
         }
         int perc = random.nextInt(total);
         int chance = 0;
-        for (int x = 0; x < Spawnchance.size(); x++) {
-            chance += Spawnchance.get(x);
+        for (SkavenTypeRecord type : SkavenTypeRecord.ALL) {
+            chance += type.spawnChance();
             if (perc < chance) {
-                return Types.get(x);
+                return type.name();
             }
         }
-        return Types.get(0);
+        return SkavenTypeRecord.SLAVE.name();
     }
 
     /**
@@ -238,7 +234,7 @@ public class SkavenEntity extends PatrollingMonster implements SkavenRangedUser 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(SkavenType, Types.get(0));
+        builder.define(SkavenType, SkavenTypeRecord.SLAVE.name());
         builder.define(CHARGING, false);
         builder.define(AIMING, false);
     }
@@ -400,7 +396,7 @@ public class SkavenEntity extends PatrollingMonster implements SkavenRangedUser 
                 livingentity = (LivingEntity) source.getEntity();
             }
 
-            if (livingentity != null && this.level().getDifficulty() == Difficulty.HARD && (double) this.random.nextFloat() < reinforcementchance.get(getSkavenTypePosition()) / 2 && world.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.SPAWN_MOBS)) {
+            if (livingentity != null && this.level().getDifficulty() == Difficulty.HARD && (double) this.random.nextFloat() < getSkavenTypeData().reinforcementChance() / 2 && world.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.SPAWN_MOBS)) {
                 SkavenEntity skavenEntity = Entityinit.SKAVEN.create(world, EntitySpawnReason.REINFORCEMENT);
                 int i = Mth.floor(this.getX());
                 int j = Mth.floor(this.getY());
@@ -461,7 +457,7 @@ public class SkavenEntity extends PatrollingMonster implements SkavenRangedUser 
 
     @Override
     protected void populateDefaultEquipmentSlots(net.minecraft.util.RandomSource random, DifficultyInstance difficulty) {
-        int typepos = Math.max(Types.indexOf(getSkaventype()), 0);
+        int typepos = getSkavenTypeData().index();
         ItemStack[][][] equipment = getSkavenEquipment();
         int weapontype;
         if (equipment[typepos].length < 2) {
@@ -493,7 +489,7 @@ public class SkavenEntity extends PatrollingMonster implements SkavenRangedUser 
     @Override
     public void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput in) {
         super.readAdditionalSaveData(in);
-        setSkavenType(in.getString("SkavenType").orElse(Types.get(0)));
+        setSkavenType(in.getString("SkavenType").orElse(SkavenTypeRecord.SLAVE.name()));
         this.reassessWeaponGoal();
     }
 
