@@ -246,14 +246,21 @@ public class SkavenEntity extends PatrollingMonster implements SkavenRangedUser 
 
     /** set when the type came from NBT (e.g. /summon ... {SkavenType:"ratling gunner"}) */
     private boolean typeSetByNbt;
+    /** true while the type is being set from NBT/spawn logic - suppresses the equipment/goal re-roll in onSyncedDataUpdated */
+    private boolean suppressTypeChangeReroll;
 
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficultyIn, EntitySpawnReason reason, @Nullable SpawnGroupData spawnDataIn) {
-        if (this.isPatrolLeader()) {
-            setSkavenType(stormvermin);
-        } else if (!this.typeSetByNbt) {
-            setSkavenType(getrandomtype());
+        this.suppressTypeChangeReroll = true;
+        try {
+            if (this.isPatrolLeader()) {
+                setSkavenType(stormvermin);
+            } else if (!this.typeSetByNbt) {
+                setSkavenType(getrandomtype());
+            }
+        } finally {
+            this.suppressTypeChangeReroll = false;
         }
 
         this.populateDefaultEquipmentSlots(random, difficultyIn);
@@ -494,12 +501,17 @@ public class SkavenEntity extends PatrollingMonster implements SkavenRangedUser 
     @Override
     public void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput in) {
         super.readAdditionalSaveData(in);
-        var savedType = in.getString("SkavenType");
-        if (savedType.isPresent()) {
-            this.typeSetByNbt = true;
-            setSkavenType(savedType.get());
-        } else {
-            setSkavenType(SkavenTypeRecord.SLAVE.name());
+        this.suppressTypeChangeReroll = true;
+        try {
+            var savedType = in.getString("SkavenType");
+            if (savedType.isPresent()) {
+                this.typeSetByNbt = true;
+                setSkavenType(savedType.get());
+            } else {
+                setSkavenType(SkavenTypeRecord.SLAVE.name());
+            }
+        } finally {
+            this.suppressTypeChangeReroll = false;
         }
         this.reassessWeaponGoal();
     }
@@ -508,8 +520,10 @@ public class SkavenEntity extends PatrollingMonster implements SkavenRangedUser 
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         if (SkavenType.equals(key)) {
             this.updateSkavenSize();
-            // type changed at runtime (e.g. /data merge): re-roll weapon goal + equipment too
-            if (!this.level().isClientSide()) {
+            // type changed at runtime (e.g. /data merge): re-roll weapon goal + equipment too.
+            // Skipped while loading from NBT / during finalizeSpawn (suppressTypeChangeReroll) -
+            // there the saved equipment must be kept and finalizeSpawn re-equips anyway.
+            if (!this.suppressTypeChangeReroll && !this.level().isClientSide()) {
                 // equipment first: reassessWeaponGoal picks the goal from the held item,
                 // so it must see the new type's weapon (same order as finalizeSpawn)
                 var diff = new net.minecraft.world.DifficultyInstance(this.level().getDifficulty(), this.level().getGameTime(), 0L, 0F);
