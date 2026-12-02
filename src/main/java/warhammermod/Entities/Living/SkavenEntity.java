@@ -510,9 +510,11 @@ public class SkavenEntity extends PatrollingMonster implements SkavenRangedUser 
             this.updateSkavenSize();
             // type changed at runtime (e.g. /data merge): re-roll weapon goal + equipment too
             if (!this.level().isClientSide()) {
-                this.reassessWeaponGoal();
+                // equipment first: reassessWeaponGoal picks the goal from the held item,
+                // so it must see the new type's weapon (same order as finalizeSpawn)
                 var diff = new net.minecraft.world.DifficultyInstance(this.level().getDifficulty(), this.level().getGameTime(), 0L, 0F);
                 this.populateDefaultEquipmentSlots(this.random, diff);
+                this.reassessWeaponGoal();
             }
         }
         super.onSyncedDataUpdated(key);
