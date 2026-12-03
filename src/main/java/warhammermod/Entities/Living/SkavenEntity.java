@@ -9,7 +9,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BiomeTags;
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
@@ -50,6 +49,7 @@ import warhammermod.Items.ranged.RatlingGun;
 import warhammermod.Items.ranged.SlingTemplate;
 import warhammermod.Items.ranged.WarpgunTemplate;
 import warhammermod.utils.ModEnchantmentHelper;
+import warhammermod.utils.ModTags;
 import warhammermod.utils.Registry.Entityinit;
 import warhammermod.utils.Registry.WHRegistry;
 import warhammermod.utils.functions;
@@ -300,7 +300,7 @@ public class SkavenEntity extends PatrollingMonster implements SkavenRangedUser 
             damage = 0.0F;
         }
 
-        if (damageSource.is(DamageTypeTags.WITCH_RESISTANT_TO)) {
+        if (damageSource.is(ModTags.IS_MAGIC)) {
             damage *= 0.15F;
         }
 
