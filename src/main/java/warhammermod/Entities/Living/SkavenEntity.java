@@ -66,6 +66,7 @@ public class SkavenEntity extends PatrollingMonster implements CrossbowAttackMob
         NEUTRAL;
     }
 
+
     public State getState() {
         if (this.isCharging()) {
             return State.GUN_CHARGE;
