@@ -31,6 +31,7 @@ import warhammermod.Client.Render.Item.RepeaterSpecialRenderer;
 import warhammermod.Client.Render.Item.ShieldSpecialRenderer;
 import warhammermod.Client.Render.Item.SlingSpecialRenderer;
 import warhammermod.Client.Render.Entity.Renders.Models.DwarfModel;
+import warhammermod.Client.Render.Entity.Renders.Models.PegasusModel;
 import warhammermod.Client.Render.Entity.Renders.Models.SkavenModel;
 import warhammermod.Client.Render.Entity.Renders.PegasusRenderer;
 import warhammermod.Client.Render.Entity.Renders.SkavenRenderer;
@@ -51,6 +52,7 @@ public class Clientside implements ClientModInitializer {
 
     // model layers
     public static final ModelLayerLocation Skaven = new ModelLayerLocation(location("skaven"), "main");
+    public static final ModelLayerLocation Pegasus = new ModelLayerLocation(location("pegasus"), "main");
     public static final ModelLayerLocation Dwarf = new ModelLayerLocation(location("dwarf"), "main");
     public static final ModelLayerLocation Bullet = new ModelLayerLocation(location("bullet"), "main");
     public static final ModelLayerLocation WarpBullet = new ModelLayerLocation(location("warpbullet"), "main");
@@ -122,6 +124,7 @@ public class Clientside implements ClientModInitializer {
         ConditionalItemModelProperties.ID_MAPPER.put(location("empty_mag"), EmptyMagProperty.MAP_CODEC);
         ModelLayerRegistry.registerModelLayer(Repeater, RepeaterModel::createLayer);
         ModelLayerRegistry.registerModelLayer(Skaven, SkavenModel::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(Pegasus, PegasusModel::createBodyLayer);
         ModelLayerRegistry.registerModelLayer(Dwarf, DwarfModel::getTexturedModelData);
         ModelLayerRegistry.registerModelLayer(Bullet, ProjectileModel::createLayer);
         ModelLayerRegistry.registerModelLayer(WarpBullet, WarpBulletModel::createLayer);
