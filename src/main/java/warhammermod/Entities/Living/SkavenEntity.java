@@ -88,11 +88,6 @@ public class SkavenEntity extends PatrollingMonster implements CrossbowAttackMob
 
     private final SkavenRangedAttackGoal<SkavenEntity> SlingGoal = new SkavenRangedAttackGoal<>(this, 1.0D, 20, 15);
     private final SkavenRangedAttackGoal<SkavenEntity> RatlingGoal = new SkavenRangedAttackGoal<>(this, 1.0D, 20, 15, false);
-    // shared instance like the other goals - reassessWeaponGoal used to add a NEW
-    // RifleAttackGoal every call without removing the old one, so several stage
-    // machines ran at once and shots appeared to fire at random (e.g. immediately
-    // when another instance started aiming)
-    private final RifleAttackGoal<SkavenEntity> RifleGoal = new RifleAttackGoal<>(this, 1, 15);
     private final RangedAttackGoal aiRangedPotion = new RangedAttackGoal(this, 1, 55, 10F);
     private final MeleeAttackGoal meleeGoal = new MeleeAttackGoal(this, 1.2D, false) {
         public void stop() {
@@ -119,7 +114,6 @@ public class SkavenEntity extends PatrollingMonster implements CrossbowAttackMob
             this.goalSelector.removeGoal(this.meleeGoal);
             this.goalSelector.removeGoal(this.SlingGoal);
             this.goalSelector.removeGoal(this.RatlingGoal);
-            this.goalSelector.removeGoal(this.RifleGoal);
             this.goalSelector.removeGoal(this.aiRangedPotion);
             ItemStack item = this.getMainHandItem();
             int i = getSkavenTypeData().fireRate();
@@ -127,7 +121,7 @@ public class SkavenEntity extends PatrollingMonster implements CrossbowAttackMob
                 i *= 1.5;
             }
             if (item.getItem() instanceof WarpgunTemplate) {
-                this.goalSelector.addGoal(4, this.RifleGoal);
+                this.goalSelector.addGoal(4, new RifleAttackGoal<>(this, 1, 15));
             } else if (item.getItem() instanceof SlingTemplate) {
                 this.SlingGoal.setAttackInterval(i);
                 this.goalSelector.addGoal(4, this.SlingGoal);
