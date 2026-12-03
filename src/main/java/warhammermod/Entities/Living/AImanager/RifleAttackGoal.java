@@ -51,6 +51,13 @@ public class RifleAttackGoal<T extends SkavenEntity & CrossbowAttackMob> extends
     }
 
     @Override
+    public void start() {
+        super.start();
+        // without this the rifle skaven never becomes aggressive, and getState()
+        // then never reaches AIMING (it requires isAggressive) -> arms-down rest pose
+        this.actor.setAggressive(true);
+    }
+
     public void stop() {
         super.stop();
         this.actor.setAggressive(false);
