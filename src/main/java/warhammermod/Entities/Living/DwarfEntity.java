@@ -404,7 +404,7 @@ public class DwarfEntity extends AbstractVillager implements ReputationEventHand
         }
     }
 
-    public float getSoundPitch() {
+    public float getVoicePitch() {
         return this.isBaby() ? (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.4F : (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 0.6F;
     }
 

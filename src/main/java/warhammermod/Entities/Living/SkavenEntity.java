@@ -20,6 +20,7 @@ import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.animal.golem.IronGolem;
+import net.minecraft.world.entity.monster.CrossbowAttackMob;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.PatrollingMonster;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
@@ -56,7 +57,7 @@ import warhammermod.utils.functions;
 
 import static warhammermod.utils.reference.*;
 
-public class SkavenEntity extends PatrollingMonster implements SkavenRangedUser {
+public class SkavenEntity extends PatrollingMonster implements CrossbowAttackMob {
 
     public enum State {
         ATTACKING,
@@ -78,10 +79,6 @@ public class SkavenEntity extends PatrollingMonster implements SkavenRangedUser 
 
     public boolean isCharging() {
         return this.entityData.get(CHARGING);
-    }
-
-    public boolean isaiming() {
-        return this.entityData.get(AIMING);
     }
 
     private final SkavenRangedAttackGoal<SkavenEntity> SlingGoal = new SkavenRangedAttackGoal<>(this, 1.0D, 20, 15);
@@ -152,7 +149,7 @@ public class SkavenEntity extends PatrollingMonster implements SkavenRangedUser 
      */
     public static final EntityDataAccessor<String> SkavenType = SynchedEntityData.defineId(SkavenEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Boolean> CHARGING = SynchedEntityData.defineId(SkavenEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Boolean> AIMING = SynchedEntityData.defineId(SkavenEntity.class, EntityDataSerializers.BOOLEAN);
+
 
     private static int Skaven_ranged_dropchance = 100;
 
@@ -220,7 +217,6 @@ public class SkavenEntity extends PatrollingMonster implements SkavenRangedUser 
         super.defineSynchedData(builder);
         builder.define(SkavenType, SkavenTypeRecord.SLAVE.name());
         builder.define(CHARGING, false);
-        builder.define(AIMING, false);
     }
 
     public SkavenEntity(EntityType<? extends SkavenEntity> type, Level level) {
@@ -258,8 +254,29 @@ public class SkavenEntity extends PatrollingMonster implements SkavenRangedUser 
     }
 
     public void handleAttributes() {
-        SkavenTypeRecord type = getSkavenTypeData();
-        updateSkavenAttributes(type.speed(), type.maxHealth(), type.armor(), type.attackDamage());
+        double speed = 0.26;
+        double max_health = 18;
+        double armor = 0;
+        double AD = 1.5;
+
+        if (getSkaventype().equals(slave)) {
+            max_health = 14;
+            speed = 0.3;
+        } else if (getSkaventype().equals(clanrat)) {
+            AD = 2;
+            max_health = 16;
+            armor = 2;
+        } else if (getSkaventype().equals(stormvermin)) {
+            AD = 3;
+            max_health = 20;
+            armor = 5;
+            speed = 0.25;
+        } else if (getSkaventype().equals(gutter_runner)) {
+            AD = 4;
+            max_health = 14;
+            speed = 0.5;
+        }
+        updateSkavenAttributes(speed, max_health, armor, AD);
     }
 
     public static AttributeSupplier.Builder createHostileAttributes() {
@@ -432,7 +449,7 @@ public class SkavenEntity extends PatrollingMonster implements SkavenRangedUser 
         this.playSound(this.getStepSound(), 0.15F, 1.0F);
     }
 
-    public float getSoundPitch() {
+    public float getVoicePitch() {
         return 0.4F + this.random.nextFloat() * 0.5F;
     }
 
@@ -512,11 +529,6 @@ public class SkavenEntity extends PatrollingMonster implements SkavenRangedUser 
     @Override
     public void setChargingCrossbow(boolean charging) {
         this.entityData.set(CHARGING, charging);
-    }
-
-    @Override
-    public void setAiming(boolean aiming) {
-        this.entityData.set(AIMING, aiming);
     }
 
     @Override

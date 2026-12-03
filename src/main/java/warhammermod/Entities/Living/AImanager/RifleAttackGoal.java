@@ -1,10 +1,11 @@
 package warhammermod.Entities.Living.AImanager;
 
-import net.minecraft.util.Mth;
+
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.monster.CrossbowAttackMob;
 import warhammermod.Entities.Living.SkavenEntity;
 import warhammermod.Items.Ammocomponent;
 import warhammermod.Items.ranged.RatlingGun;
@@ -15,7 +16,7 @@ import warhammermod.utils.reference;
 
 import java.util.EnumSet;
 
-public class RifleAttackGoal<T extends SkavenEntity & SkavenRangedUser> extends Goal {
+public class RifleAttackGoal<T extends SkavenEntity & CrossbowAttackMob> extends Goal {
     private final T actor;
     private Stage stage = Stage.UNCHARGED;
     private final double speed;
@@ -121,12 +122,11 @@ public class RifleAttackGoal<T extends SkavenEntity & SkavenRangedUser> extends 
             --this.chargedTicksLeft;
             if (this.chargedTicksLeft == 0) {
                 this.stage = Stage.READY_TO_ATTACK;
-            } else actor.setAiming(true);
+            }
         } else if (this.stage == Stage.READY_TO_ATTACK && cansee) {
             this.actor.performRangedAttack(livingEntity, 1.0f);
             this.actor.getMainHandItem().set(WHRegistry.AMMO, new Ammocomponent(0, 0));
             this.stage = Stage.UNCHARGED;
-            this.actor.setAiming(false);
         }
     }
 
