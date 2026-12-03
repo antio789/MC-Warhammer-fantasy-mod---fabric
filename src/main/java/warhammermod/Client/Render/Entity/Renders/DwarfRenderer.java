@@ -38,6 +38,11 @@ public class DwarfRenderer extends HumanoidMobRenderer<DwarfEntity, DwarfRendere
 
     public DwarfRenderer(EntityRendererProvider.Context context) {
         super(context, new DwarfModel<>(context.bakeLayer(Clientside.Dwarf)), 0.5F);
+        // HumanoidMobRenderer's constructor auto-adds a plain always-on ItemInHandLayer
+        // (that's why held items showed even in normal mode). Remove it first, then add
+        // the vindicator-style aggressive-gated layer (IllagerRenderer avoids this by
+        // extending MobRenderer directly; we keep HumanoidMobRenderer for the arm poses).
+        this.layers.removeIf(layer -> layer instanceof ItemInHandLayer);
         this.addLayer(
                 new ItemInHandLayer<>(this) {
                     public void submit(
