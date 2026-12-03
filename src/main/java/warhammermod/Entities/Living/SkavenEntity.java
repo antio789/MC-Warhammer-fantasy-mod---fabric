@@ -67,14 +67,9 @@ public class SkavenEntity extends PatrollingMonster implements CrossbowAttackMob
     }
 
     public State getState() {
-        // pillager pattern (Pillager.getArmPose in 26.2): CROSSBOW_CHARGE while the
-        // charge flag is set, CROSSBOW_HOLD whenever HOLDING the crossbow (not just
-        // while using it), ATTACKING when aggressive otherwise. The old check used
-        // getUseItem(), which is empty once the goal stops using -> the clanrat
-        // never showed the aiming pose while holding the warpgun.
         if (this.isCharging()) {
             return State.GUN_CHARGE;
-        } else if (this.isAggressive() && this.isHolding(item -> item.getItem() instanceof WarpgunTemplate || item.getItem() instanceof RatlingGun || item.getItem() instanceof SlingTemplate)) {
+        } else if (this.isAggressive() && this.isHolding(item -> item.getItem() instanceof WarpgunTemplate || item.getItem() instanceof RatlingGun)) {
             return State.AIMING;
         } else if (this.isAggressive()) {
             return State.ATTACKING;
@@ -88,10 +83,6 @@ public class SkavenEntity extends PatrollingMonster implements CrossbowAttackMob
 
     private final SkavenRangedAttackGoal<SkavenEntity> SlingGoal = new SkavenRangedAttackGoal<>(this, 1.0D, 20, 15);
     private final SkavenRangedAttackGoal<SkavenEntity> RatlingGoal = new SkavenRangedAttackGoal<>(this, 1.0D, 20, 15, false);
-    // shared instance like the other goals - reassessWeaponGoal used to add a NEW
-    // RifleAttackGoal every call without removing the old one, so several stage
-    // machines ran at once and shots appeared to fire at random (e.g. immediately
-    // when another instance started aiming)
     private final RifleAttackGoal<SkavenEntity> RifleGoal = new RifleAttackGoal<>(this, 1, 15);
     private final RangedAttackGoal aiRangedPotion = new RangedAttackGoal(this, 1, 55, 10F);
     private final MeleeAttackGoal meleeGoal = new MeleeAttackGoal(this, 1.2D, false) {
