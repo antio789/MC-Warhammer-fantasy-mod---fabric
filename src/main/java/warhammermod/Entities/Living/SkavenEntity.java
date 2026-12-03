@@ -123,7 +123,7 @@ public class SkavenEntity extends PatrollingMonster implements CrossbowAttackMob
             } else if (item.getItem() instanceof RatlingGun) {
                 this.RatlingGoal.setAttackInterval(i * 3);
                 this.goalSelector.addGoal(4, RatlingGoal);
-            } else if (getSkaventype().equals(globadier)) {
+            } else if (getSkavenTypeData() == SkavenTypeRecord.GLOBADIER) {
                 this.goalSelector.addGoal(4, aiRangedPotion);
             } else {
                 this.goalSelector.addGoal(4, this.meleeGoal);
@@ -193,7 +193,11 @@ public class SkavenEntity extends PatrollingMonster implements CrossbowAttackMob
         this.entityData.set(SkavenType, type);
     }
 
-    private String getrandomtype() {
+    public void setSkavenType(SkavenTypeRecord type) {
+        setSkavenType(type.name());
+    }
+
+    private SkavenTypeRecord getrandomtype() {
         int total = 0;
         for (SkavenTypeRecord type : SkavenTypeRecord.ALL) {
             total += type.spawnChance();
@@ -203,10 +207,10 @@ public class SkavenEntity extends PatrollingMonster implements CrossbowAttackMob
         for (SkavenTypeRecord type : SkavenTypeRecord.ALL) {
             chance += type.spawnChance();
             if (perc < chance) {
-                return type.name();
+                return type;
             }
         }
-        return SkavenTypeRecord.SLAVE.name();
+        return SkavenTypeRecord.SLAVE;
     }
 
     /**
@@ -231,7 +235,7 @@ public class SkavenEntity extends PatrollingMonster implements CrossbowAttackMob
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficultyIn, EntitySpawnReason reason, @Nullable SpawnGroupData spawnDataIn) {
         if (this.isPatrolLeader()) {
-            setSkavenType(stormvermin);
+            setSkavenType(SkavenTypeRecord.STORMVERMIN);
         } else if (!this.typeSetByNbt) {
             setSkavenType(getrandomtype());
         }
@@ -266,12 +270,12 @@ public class SkavenEntity extends PatrollingMonster implements CrossbowAttackMob
      * behaviour
      */
     public boolean isAffectedBySplashPotions() {
-        return !getSkaventype().equals(globadier);
+        return getSkavenTypeData() != SkavenTypeRecord.GLOBADIER;
     }
     @Override
     protected float getDamageAfterMagicAbsorb(final DamageSource damageSource, float damage) {
         damage = super.getDamageAfterMagicAbsorb(damageSource, damage);
-        if(getSkaventype().equals(globadier)) {
+        if (getSkavenTypeData() == SkavenTypeRecord.GLOBADIER) {
             if (damageSource.getEntity() == this) {
                 damage = 0.0F;
             }
@@ -293,7 +297,7 @@ public class SkavenEntity extends PatrollingMonster implements CrossbowAttackMob
             attackEntitywithrifle(target, 5, 18, stack);
         } else if (item instanceof SlingTemplate) {
             attackEntitywithstone(target, 15, stack);
-        } else if (getSkaventype().equals(globadier)) {
+        } else if (getSkavenTypeData() == SkavenTypeRecord.GLOBADIER) {
             attackpotions(target);
         }
     }

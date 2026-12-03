@@ -12,7 +12,7 @@ import warhammermod.Items.ranged.RatlingGun;
 import warhammermod.Items.ranged.SlingTemplate;
 import warhammermod.Items.ranged.WarpgunTemplate;
 import warhammermod.utils.Registry.WHRegistry;
-import warhammermod.utils.reference;
+import warhammermod.Entities.Living.AImanager.Data.SkavenTypeRecord;
 
 import java.util.EnumSet;
 
@@ -38,7 +38,7 @@ public class RifleAttackGoal<T extends SkavenEntity & CrossbowAttackMob> extends
     }
 
     private boolean isEntityHoldingRifle() {
-        return this.actor.isHolding(item -> (item.getItem() instanceof WarpgunTemplate || item.getItem() instanceof RatlingGun || item.getItem() instanceof SlingTemplate)) || actor.getSkaventype().equals(reference.globadier);
+        return this.actor.isHolding(item -> (item.getItem() instanceof WarpgunTemplate || item.getItem() instanceof RatlingGun || item.getItem() instanceof SlingTemplate)) || actor.getSkavenTypeData() == SkavenTypeRecord.GLOBADIER;
     }
 
     @Override
