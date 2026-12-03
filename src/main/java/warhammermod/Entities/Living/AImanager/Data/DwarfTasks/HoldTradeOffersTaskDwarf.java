@@ -5,14 +5,11 @@ import com.google.common.collect.Lists;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.behavior.Behavior;
 import net.minecraft.world.entity.ai.behavior.EntityTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.MerchantOffer;
 import org.jetbrains.annotations.Nullable;
 import warhammermod.Entities.Living.DwarfEntity;
@@ -115,16 +112,13 @@ public class HoldTradeOffersTaskDwarf extends Behavior<DwarfEntity> {
         return matchesA || matchesB;
     }
 
+    // no item display while trading (1.21.3 had these empty): putting the offer in
+    // the offhand messed with the profession shield, and the dwarf renderer only
+    // shows held items while aggressive anyway (vindicator-style DwarfItemInHandLayer)
     private static void holdNothing(DwarfEntity dwarf) {
-        // restore the profession offhand item (e.g. the warrior's shield) instead of
-        // clearing the slot - vanilla villagers have an empty offhand, but clearing
-        // here would permanently delete the dwarf's offhand equipment
-        Item offhand = dwarf.getProfession().offhanditem();
-        dwarf.setItemSlot(EquipmentSlot.OFFHAND, offhand == null || offhand == Items.AIR ? ItemStack.EMPTY : new ItemStack(offhand));
     }
 
     private static void holdOffer(DwarfEntity dwarf, ItemStack stack) {
-        dwarf.setItemSlot(EquipmentSlot.OFFHAND, stack.copy());
     }
 
     private LivingEntity findPotentialCustomer(DwarfEntity dwarf) {
