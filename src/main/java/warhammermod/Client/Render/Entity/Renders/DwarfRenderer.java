@@ -1,24 +1,26 @@
 package warhammermod.Client.Render.Entity.Renders;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.model.monster.illager.IllagerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
+import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.client.renderer.entity.layers.CustomHeadLayer;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
-import net.minecraft.client.renderer.entity.state.IllagerRenderState;
-import warhammermod.Client.Render.Entity.Renders.Layers.DwarfItemInHandLayer;
+import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.monster.illager.AbstractIllager;
-import net.minecraft.util.Mth;
-import net.minecraft.world.entity.LightningBolt; // unused placeholder to keep imports minimal
 import warhammermod.Client.Clientside;
 import warhammermod.Client.Render.Entity.Renders.Layers.DwarfLevelLayer;
 import warhammermod.Client.Render.Entity.Renders.Models.DwarfModel;
 import warhammermod.Entities.Living.DwarfEntity;
 
-public class DwarfRenderer extends HumanoidMobRenderer<DwarfEntity, DwarfRenderer.DwarfRenderState, DwarfModel<DwarfRenderer.DwarfRenderState>> {
+/**
+ * Structured like vanilla 26.2 IllagerRenderer/VindicatorRenderer: extends MobRenderer
+ * directly (so no always-on ItemInHandLayer is auto-added), adds a CustomHeadLayer and
+ * a vindicator-style ItemInHandLayer that renders held items only while aggressive.
+ */
+public class DwarfRenderer extends MobRenderer<DwarfEntity, DwarfRenderer.DwarfRenderState, DwarfModel<DwarfRenderer.DwarfRenderState>> {
 
     public static class DwarfRenderState extends HumanoidRenderState {
         public int profession = 1;
@@ -38,11 +40,9 @@ public class DwarfRenderer extends HumanoidMobRenderer<DwarfEntity, DwarfRendere
 
     public DwarfRenderer(EntityRendererProvider.Context context) {
         super(context, new DwarfModel<>(context.bakeLayer(Clientside.Dwarf)), 0.5F);
-        // HumanoidMobRenderer's constructor auto-adds a plain always-on ItemInHandLayer
-        // (that's why held items showed even in normal mode). Remove it first, then add
-        // the vindicator-style aggressive-gated layer (IllagerRenderer avoids this by
-        // extending MobRenderer directly; we keep HumanoidMobRenderer for the arm poses).
-        this.layers.removeIf(layer -> layer instanceof ItemInHandLayer);
+        // IllagerRenderer pattern
+        this.addLayer(new CustomHeadLayer(this, context.getModelSet(), context.getPlayerSkinRenderCache()));
+        // VindicatorRenderer pattern: held items only while aggressive, both hands then
         this.addLayer(
                 new ItemInHandLayer<>(this) {
                     public void submit(
@@ -70,6 +70,7 @@ public class DwarfRenderer extends HumanoidMobRenderer<DwarfEntity, DwarfRendere
     @Override
     public void extractRenderState(DwarfEntity entity, DwarfRenderState state, float partialTick) {
         super.extractRenderState(entity, state, partialTick);
+        ArmedEntityRenderState.extractArmedEntityRenderState(entity, state, this.itemModelResolver, partialTick);
         state.profession = entity.getProfessionID();
         state.professionLevel = entity.getProfessionLevel();
         // piglin/zombified-piglin pattern: aggression is the synced Mob flag,
