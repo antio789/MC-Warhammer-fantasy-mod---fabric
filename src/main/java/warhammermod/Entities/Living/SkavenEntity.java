@@ -254,29 +254,8 @@ public class SkavenEntity extends PatrollingMonster implements CrossbowAttackMob
     }
 
     public void handleAttributes() {
-        double speed = 0.26;
-        double max_health = 18;
-        double armor = 0;
-        double AD = 1.5;
-
-        if (getSkaventype().equals(slave)) {
-            max_health = 14;
-            speed = 0.3;
-        } else if (getSkaventype().equals(clanrat)) {
-            AD = 2;
-            max_health = 16;
-            armor = 2;
-        } else if (getSkaventype().equals(stormvermin)) {
-            AD = 3;
-            max_health = 20;
-            armor = 5;
-            speed = 0.25;
-        } else if (getSkaventype().equals(gutter_runner)) {
-            AD = 4;
-            max_health = 14;
-            speed = 0.5;
-        }
-        updateSkavenAttributes(speed, max_health, armor, AD);
+        SkavenTypeRecord type = getSkavenTypeData();
+        updateSkavenAttributes(type.speed(), type.maxHealth(), type.armor(), type.attackDamage());
     }
 
     public static AttributeSupplier.Builder createHostileAttributes() {
@@ -292,12 +271,13 @@ public class SkavenEntity extends PatrollingMonster implements CrossbowAttackMob
     @Override
     protected float getDamageAfterMagicAbsorb(final DamageSource damageSource, float damage) {
         damage = super.getDamageAfterMagicAbsorb(damageSource, damage);
-        if (damageSource.getEntity() == this) {
-            damage = 0.0F;
-        }
-
-        if (damageSource.is(ModTags.IS_MAGIC)) {
-            damage *= 0.15F;
+        if(getSkaventype().equals(globadier)) {
+            if (damageSource.getEntity() == this) {
+                damage = 0.0F;
+            }
+            if (damageSource.is(ModTags.IS_MAGIC)) {
+                damage *= 0.15F;
+            }
         }
 
         return damage;
