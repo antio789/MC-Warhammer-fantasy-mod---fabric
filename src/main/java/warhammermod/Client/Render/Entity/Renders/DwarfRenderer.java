@@ -1,7 +1,12 @@
 package warhammermod.Client.Render.Entity.Renders;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.model.monster.illager.IllagerModel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
+import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
+import net.minecraft.client.renderer.entity.state.IllagerRenderState;
 import warhammermod.Client.Render.Entity.Renders.Layers.DwarfItemInHandLayer;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.resources.Identifier;
@@ -33,7 +38,22 @@ public class DwarfRenderer extends HumanoidMobRenderer<DwarfEntity, DwarfRendere
 
     public DwarfRenderer(EntityRendererProvider.Context context) {
         super(context, new DwarfModel<>(context.bakeLayer(Clientside.Dwarf)), 0.5F);
-        this.addLayer(new DwarfItemInHandLayer(this));
+        this.addLayer(
+                new ItemInHandLayer<>(this) {
+                    public void submit(
+                            final PoseStack poseStack,
+                            final SubmitNodeCollector submitNodeCollector,
+                            final int lightCoords,
+                            final DwarfRenderState state,
+                            final float yRot,
+                            final float xRot
+                    ) {
+                        if (state.isAggressive) {
+                            super.submit(poseStack, submitNodeCollector, lightCoords, state, yRot, xRot);
+                        }
+                    }
+                }
+        );
         this.addLayer(new DwarfLevelLayer(this));
     }
 

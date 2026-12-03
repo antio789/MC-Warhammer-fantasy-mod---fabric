@@ -1,5 +1,7 @@
 package warhammermod.Client.Render.Entity.Renders.Models;
 
+import net.minecraft.client.model.ArmedModel;
+import net.minecraft.client.model.HeadedModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
@@ -21,11 +23,13 @@ public class DwarfModel<S extends HumanoidRenderState> extends HumanoidModel<S> 
     public final ModelPart hatRim;
     public final ModelPart villagerArms;
 
+
     public DwarfModel(ModelPart root) {
         super(root);
         this.hat = this.head.getChild("hat");
         this.hatRim = this.hat.getChild("hat_rim");
         this.villagerArms = root.getChild("arms");
+
     }
 
     public static LayerDefinition getTexturedModelData() {
