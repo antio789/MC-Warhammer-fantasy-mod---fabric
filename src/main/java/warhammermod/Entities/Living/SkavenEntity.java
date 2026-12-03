@@ -68,9 +68,14 @@ public class SkavenEntity extends PatrollingMonster implements CrossbowAttackMob
 
 
     public State getState() {
+        // pillager pattern (Pillager.getArmPose): CROSSBOW_CHARGE while charging,
+        // CROSSBOW_HOLD whenever HOLDING the crossbow - no aggressive check, so a
+        // gun holder never falls into the rest pose. Skaven equivalent: GUN_CHARGE
+        // while the charge flag is set, AIMING whenever holding a gun, ATTACKING
+        // when aggressive without one, NEUTRAL otherwise.
         if (this.isCharging()) {
             return State.GUN_CHARGE;
-        } else if (this.isAggressive() && this.isHolding(item -> item.getItem() instanceof WarpgunTemplate || item.getItem() instanceof RatlingGun)) {
+        } else if (this.isHolding(item -> item.getItem() instanceof WarpgunTemplate || item.getItem() instanceof RatlingGun)) {
             return State.AIMING;
         } else if (this.isAggressive()) {
             return State.ATTACKING;
