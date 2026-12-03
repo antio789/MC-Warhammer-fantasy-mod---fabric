@@ -1,31 +1,23 @@
 package warhammermod.Entities.Living;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.Holder;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.FloatGoal;
-import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
-import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.RangedAttackGoal;
-import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.animal.golem.IronGolem;
@@ -33,21 +25,17 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.PatrollingMonster;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownLingeringPotion;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.core.Holder;
-import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.tags.BiomeTags;
 import org.jetbrains.annotations.Nullable;
 import warhammermod.Entities.Living.AImanager.Data.SkavenTypeRecord;
 import warhammermod.Entities.Living.AImanager.RifleAttackGoal;
@@ -57,18 +45,14 @@ import warhammermod.Entities.Projectile.StoneEntity;
 import warhammermod.Entities.Projectile.WarpBulletEntity;
 import warhammermod.Items.Ammocomponent;
 import warhammermod.Items.IReloadItem;
+import warhammermod.Items.ItemsInit;
 import warhammermod.Items.ranged.RatlingGun;
 import warhammermod.Items.ranged.SlingTemplate;
 import warhammermod.Items.ranged.WarpgunTemplate;
 import warhammermod.utils.ModEnchantmentHelper;
 import warhammermod.utils.Registry.Entityinit;
-import warhammermod.Items.ItemsInit;
 import warhammermod.utils.Registry.WHRegistry;
 import warhammermod.utils.functions;
-
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 
 import static warhammermod.utils.reference.*;
 
@@ -135,7 +119,7 @@ public class SkavenEntity extends PatrollingMonster implements SkavenRangedUser 
                 i *= 1.5;
             }
             if (item.getItem() instanceof WarpgunTemplate) {
-                this.goalSelector.addGoal(4, new RifleAttackGoal<SkavenEntity>(this, 1, 15));
+                this.goalSelector.addGoal(4, new RifleAttackGoal<>(this, 1, 15));
             } else if (item.getItem() instanceof SlingTemplate) {
                 this.SlingGoal.setAttackInterval(i);
                 this.goalSelector.addGoal(4, this.SlingGoal);
@@ -246,21 +230,14 @@ public class SkavenEntity extends PatrollingMonster implements SkavenRangedUser 
 
     /** set when the type came from NBT (e.g. /summon ... {SkavenType:"ratling gunner"}) */
     private boolean typeSetByNbt;
-    /** true while the type is being set from NBT/spawn logic - suppresses the equipment/goal re-roll in onSyncedDataUpdated */
-    private boolean suppressTypeChangeReroll;
 
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficultyIn, EntitySpawnReason reason, @Nullable SpawnGroupData spawnDataIn) {
-        this.suppressTypeChangeReroll = true;
-        try {
-            if (this.isPatrolLeader()) {
-                setSkavenType(stormvermin);
-            } else if (!this.typeSetByNbt) {
-                setSkavenType(getrandomtype());
-            }
-        } finally {
-            this.suppressTypeChangeReroll = false;
+        if (this.isPatrolLeader()) {
+            setSkavenType(stormvermin);
+        } else if (!this.typeSetByNbt) {
+            setSkavenType(getrandomtype());
         }
 
         this.populateDefaultEquipmentSlots(random, difficultyIn);
@@ -316,6 +293,19 @@ public class SkavenEntity extends PatrollingMonster implements SkavenRangedUser 
     public boolean isAffectedBySplashPotions() {
         return !getSkaventype().equals(globadier);
     }
+    @Override
+    protected float getDamageAfterMagicAbsorb(final DamageSource damageSource, float damage) {
+        damage = super.getDamageAfterMagicAbsorb(damageSource, damage);
+        if (damageSource.getEntity() == this) {
+            damage = 0.0F;
+        }
+
+        if (damageSource.is(DamageTypeTags.WITCH_RESISTANT_TO)) {
+            damage *= 0.15F;
+        }
+
+        return damage;
+    }
 
     @Override
     public void performRangedAttack(LivingEntity target, float pullprogress) {
@@ -324,7 +314,7 @@ public class SkavenEntity extends PatrollingMonster implements SkavenRangedUser 
         if (item instanceof WarpgunTemplate) {
             attackEntitywithrifle(target, 7, 11, stack);
         } else if (item instanceof RatlingGun) {
-            attackEntitywithrifle(target, 5, 26, stack);
+            attackEntitywithrifle(target, 5, 18, stack);
         } else if (item instanceof SlingTemplate) {
             attackEntitywithstone(target, 15, stack);
         } else if (getSkaventype().equals(globadier)) {
@@ -501,17 +491,12 @@ public class SkavenEntity extends PatrollingMonster implements SkavenRangedUser 
     @Override
     public void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput in) {
         super.readAdditionalSaveData(in);
-        this.suppressTypeChangeReroll = true;
-        try {
-            var savedType = in.getString("SkavenType");
-            if (savedType.isPresent()) {
-                this.typeSetByNbt = true;
-                setSkavenType(savedType.get());
-            } else {
-                setSkavenType(SkavenTypeRecord.SLAVE.name());
-            }
-        } finally {
-            this.suppressTypeChangeReroll = false;
+        var savedType = in.getString("SkavenType");
+        if (savedType.isPresent()) {
+            this.typeSetByNbt = true;
+            setSkavenType(savedType.get());
+        } else {
+            setSkavenType(SkavenTypeRecord.SLAVE.name());
         }
         this.reassessWeaponGoal();
     }
@@ -520,15 +505,11 @@ public class SkavenEntity extends PatrollingMonster implements SkavenRangedUser 
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         if (SkavenType.equals(key)) {
             this.updateSkavenSize();
-            // type changed at runtime (e.g. /data merge): re-roll weapon goal + equipment too.
-            // Skipped while loading from NBT / during finalizeSpawn (suppressTypeChangeReroll) -
-            // there the saved equipment must be kept and finalizeSpawn re-equips anyway.
-            if (!this.suppressTypeChangeReroll && !this.level().isClientSide()) {
-                // equipment first: reassessWeaponGoal picks the goal from the held item,
-                // so it must see the new type's weapon (same order as finalizeSpawn)
+            // type changed at runtime (e.g. /data merge): re-roll weapon goal + equipment too
+            if (!this.level().isClientSide()) {
+                this.reassessWeaponGoal();
                 var diff = new net.minecraft.world.DifficultyInstance(this.level().getDifficulty(), this.level().getGameTime(), 0L, 0F);
                 this.populateDefaultEquipmentSlots(this.random, diff);
-                this.reassessWeaponGoal();
             }
         }
         super.onSyncedDataUpdated(key);
