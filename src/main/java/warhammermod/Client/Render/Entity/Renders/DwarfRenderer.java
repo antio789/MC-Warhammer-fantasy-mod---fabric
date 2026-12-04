@@ -26,7 +26,7 @@ public class DwarfRenderer extends MobRenderer<DwarfEntity, DwarfRenderer.DwarfR
         public int profession = 1;
         public int professionLevel = 1;
         public boolean isAggressive;
-        public AbstractIllager.IllagerArmPose armPose = AbstractIllager.IllagerArmPose.CROSSED;
+        public DwarfEntity.DwarfArmPose armPose = DwarfEntity.DwarfArmPose.CROSSED;
         public boolean isMiner;
     }
 

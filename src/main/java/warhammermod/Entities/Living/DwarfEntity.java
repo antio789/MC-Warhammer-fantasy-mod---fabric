@@ -342,8 +342,17 @@ public class DwarfEntity extends AbstractVillager implements ReputationEventHand
     // ATTACKING while aggressive, CROSSED otherwise - drives the arm visibility
     // switch in DwarfModel, like piglin/zombified piglin aggression is read from
     // the synced Mob DATA_MOB_FLAGS flag.
-    public AbstractIllager.IllagerArmPose getArmPose() {
-        return this.isAggressive() ? AbstractIllager.IllagerArmPose.ATTACKING : AbstractIllager.IllagerArmPose.CROSSED;
+    public DwarfArmPose getArmPose() {
+        if(this.isAggressive()){
+            return this.getProfession().ID() == 4 ? DwarfArmPose.SLAYER:DwarfArmPose.ATTACKING;
+        }
+        return DwarfArmPose.CROSSED;
+    }
+
+    public enum DwarfArmPose {
+        CROSSED,
+        ATTACKING,
+        SLAYER
     }
 
     @Override

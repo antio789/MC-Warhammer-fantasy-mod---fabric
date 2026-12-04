@@ -125,7 +125,7 @@ public class Clientside implements ClientModInitializer {
         ModelLayerRegistry.registerModelLayer(Repeater, RepeaterModel::createLayer);
         ModelLayerRegistry.registerModelLayer(Skaven, SkavenModel::createBodyLayer);
         ModelLayerRegistry.registerModelLayer(Pegasus, PegasusModel::createBodyLayer);
-        ModelLayerRegistry.registerModelLayer(Dwarf, DwarfModel::getTexturedModelData);
+        ModelLayerRegistry.registerModelLayer(Dwarf, DwarfModel::createBodyLayer);
         ModelLayerRegistry.registerModelLayer(Bullet, ProjectileModel::createLayer);
         ModelLayerRegistry.registerModelLayer(WarpBullet, WarpBulletModel::createLayer);
         ModelLayerRegistry.registerModelLayer(Grenade, GrenadeModel::createLayer);

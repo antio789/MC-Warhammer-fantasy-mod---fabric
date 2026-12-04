@@ -1,6 +1,8 @@
 package warhammermod.Client.Render.Entity.Renders.Models;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.ArmedModel;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HeadedModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -10,29 +12,42 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.client.renderer.entity.state.IllagerRenderState;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.monster.illager.AbstractIllager;
 import warhammermod.Client.Render.Entity.Renders.DwarfRenderer;
+import warhammermod.Entities.Living.DwarfEntity;
 
 /**
  * Dwarf model, ported from the 1.21.3 reference DwarfModel (Yarn) to the
  * 26.2 render-state based model system. Structure/UVs kept identical.
  */
-public class DwarfModel<S extends HumanoidRenderState> extends HumanoidModel<S> {
-    public final ModelPart hat;
-    public final ModelPart hatRim;
-    public final ModelPart villagerArms;
+public class DwarfModel<S extends DwarfRenderer.DwarfRenderState> extends EntityModel<S> implements ArmedModel<S>, HeadedModel{
+    private final ModelPart head;
+    private final ModelPart hat;
+    private final ModelPart arms;
+    private final ModelPart leftLeg;
+    private final ModelPart rightLeg;
+    private final ModelPart rightArm;
+    private final ModelPart leftArm;
+    private final ModelPart hatRim;
 
 
     public DwarfModel(ModelPart root) {
         super(root);
+        this.head = root.getChild("head");
         this.hat = this.head.getChild("hat");
         this.hatRim = this.hat.getChild("hat_rim");
-        this.villagerArms = root.getChild("arms");
+        this.arms = root.getChild("arms");
+        this.leftLeg = root.getChild("left_leg");
+        this.rightLeg = root.getChild("right_leg");
+        this.leftArm = root.getChild("left_arm");
+        this.rightArm = root.getChild("right_arm");
 
     }
 
-    public static LayerDefinition getTexturedModelData() {
+    public static LayerDefinition createBodyLayer() {
         MeshDefinition meshDefinition = HumanoidModel.createMesh(CubeDeformation.NONE, 0.0F);
         PartDefinition partDefinition = meshDefinition.getRoot();
         CubeDeformation f05 = new CubeDeformation(0.5F);
@@ -64,20 +79,85 @@ public class DwarfModel<S extends HumanoidRenderState> extends HumanoidModel<S> 
     }
 
     @Override
-    public void setupAnim(S state) {
+    public void setupAnim(final S state) {
         super.setupAnim(state);
-        // Vanilla 26.2 IllagerModel pattern: one "arms" (crossed) part plus
-        // right/left arm parts; crossed shown only for CROSSED, combat arms otherwise.
-        AbstractIllager.IllagerArmPose pose = state instanceof DwarfRenderer.DwarfRenderState dwarfState
-                ? dwarfState.armPose : AbstractIllager.IllagerArmPose.CROSSED;
-        boolean crossedArms = pose == AbstractIllager.IllagerArmPose.CROSSED;
-        this.villagerArms.visible = crossedArms;
+
+        this.head.yRot = state.yRot * (float) (Math.PI / 180.0);
+        this.head.xRot = state.xRot * (float) (Math.PI / 180.0);
+
+        float animationSpeed = state.walkAnimationSpeed;
+        float animationPos = state.walkAnimationPos;
+        this.rightArm.xRot = Mth.cos(animationPos * 0.6662F + (float) Math.PI) * 2.0F * animationSpeed * 0.5F;
+        this.rightArm.yRot = 0.0F;
+        this.rightArm.zRot = 0.0F;
+        this.leftArm.xRot = Mth.cos(animationPos * 0.6662F) * 2.0F * animationSpeed * 0.5F;
+        this.leftArm.yRot = 0.0F;
+        this.leftArm.zRot = 0.0F;
+        this.rightLeg.xRot = Mth.cos(animationPos * 0.6662F) * 1.4F * animationSpeed * 0.5F;
+        this.rightLeg.yRot = 0.0F;
+        this.rightLeg.zRot = 0.0F;
+        this.leftLeg.xRot = Mth.cos(animationPos * 0.6662F + (float) Math.PI) * 1.4F * animationSpeed * 0.5F;
+        this.leftLeg.yRot = 0.0F;
+        this.leftLeg.zRot = 0.0F;
+
+
+        DwarfEntity.DwarfArmPose pose = state instanceof DwarfRenderer.DwarfRenderState dwarfState ? dwarfState.armPose : DwarfEntity.DwarfArmPose.CROSSED;
+        boolean crossedArms = pose == DwarfEntity.DwarfArmPose.CROSSED;
+
+        if (!crossedArms)
+        {
+            float f = Mth.sin(state.attackTime * (float) Math.PI);
+            float f1 = Mth.sin((1.0F - (1.0F - state.attackTime) * (1.0F - state.attackTime)) * (float) Math.PI);
+            this.rightArm.zRot = 0.0F;
+            this.leftArm.zRot = 0.0F;
+            this.rightArm.yRot = 0.15707964F;
+            this.leftArm.yRot = -0.15707964F;
+
+            if(pose == DwarfEntity.DwarfArmPose.SLAYER){
+                this.rightArm.xRot = -1.8849558F + Mth.cos(state.ageInTicks * 0.09F) * 0.15F;
+                this.leftArm.xRot = -1.8849558F + Mth.cos(state.ageInTicks * 0.09F) * 0.15F;
+                this.rightArm.xRot += f * 2.2F - f1 * 0.4F;
+                this.leftArm.xRot += f * 2.2F - f1 * 0.4F;
+            }
+            else {
+                this.rightArm.xRot = -1.8849558F + Mth.cos(state.ageInTicks * 0.09F) * 0.15F;
+                this.leftArm.xRot = -0.0F + Mth.cos(state.ageInTicks * 0.19F) * 0.5F;
+                this.rightArm.xRot += f * 2.2F - f1 * 0.4F;
+                this.leftArm.xRot += f * 1.2F - f1 * 0.4F;
+            }
+
+
+            this.rightArm.zRot += Mth.cos(state.ageInTicks * 0.09F) * 0.05F + 0.05F;
+            this.leftArm.zRot -= Mth.cos(state.ageInTicks * 0.09F) * 0.05F + 0.05F;
+            this.rightArm.xRot += Mth.sin(state.ageInTicks * 0.067F) * 0.05F;
+            this.leftArm.xRot -= Mth.sin(state.ageInTicks * 0.067F) * 0.05F;
+        }
+
+        this.arms.visible = crossedArms;
         this.rightArm.visible = !crossedArms;
         this.leftArm.visible = !crossedArms;
         // villager-style crossed arms pose (1.21.3 DwarfModel)
-        this.villagerArms.xRot = -0.75F;
-        this.villagerArms.z = -0.5F;
-        this.villagerArms.x = 0.0F;
-        this.villagerArms.y = 4.5F;
+        this.arms.xRot = -0.75F;
+        this.arms.z = -0.5F;
+        this.arms.x = 0.0F;
+        this.arms.y = 4.5F;
+    }
+
+    private ModelPart getArm(final HumanoidArm arm) {
+        return arm == HumanoidArm.LEFT ? this.leftArm : this.rightArm;
+    }
+
+    public ModelPart getHat() {
+        return this.hat;
+    }
+
+    @Override
+    public ModelPart getHead() {
+        return this.head;
+    }
+
+    public void translateToHand(final DwarfRenderer.DwarfRenderState state, final HumanoidArm arm, final PoseStack poseStack) {
+        this.root.translateAndRotate(poseStack);
+        this.getArm(arm).translateAndRotate(poseStack);
     }
 }
