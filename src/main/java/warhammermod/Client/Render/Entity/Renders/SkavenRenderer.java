@@ -26,6 +26,11 @@ public class SkavenRenderer extends HumanoidMobRenderer<SkavenEntity, SkavenRend
 
     public SkavenRenderer(EntityRendererProvider.Context context) {
         super(context, new SkavenModel(context.bakeLayer(Clientside.Skaven)), 0.5F);
+        // HumanoidMobRenderer auto-adds a vanilla always-on ItemInHandLayer in its
+        // constructor - remove it so only our SkavenItemInHandLayer (with the skaven
+        // arm offsets) renders held items, otherwise items render twice/offset
+        this.layers.removeIf(layer -> layer instanceof net.minecraft.client.renderer.entity.layers.ItemInHandLayer
+                && !(layer instanceof SkavenItemInHandLayer));
         this.addLayer(new SkavenItemInHandLayer(this));
     }
 
