@@ -69,6 +69,9 @@ public class SkavenRangedAttackGoal<T extends SkavenEntity> extends Goal {
         this.seeingTargetTicker = 0;
         this.cooldown = -1;
         this.actor.stopUsingItem();
+        // stopUsingItem doesn't run Item.releaseUsing in 26.2, so reset the sling's
+        // draw component directly - otherwise the held sling keeps spinning in rest pose
+        this.actor.getMainHandItem().set(warhammermod.utils.Registry.WHRegistry.Fireorder, warhammermod.Items.firecomponent.DEFAULT);
     }
 
     @Override
@@ -120,6 +123,7 @@ public class SkavenRangedAttackGoal<T extends SkavenEntity> extends Goal {
             int i;
             if (!canSee && this.seeingTargetTicker < -60) {
                 this.actor.stopUsingItem();
+                this.actor.getMainHandItem().set(warhammermod.utils.Registry.WHRegistry.Fireorder, warhammermod.Items.firecomponent.DEFAULT);
             } else if (canSee && this.actor.getMainHandItem().getItem() instanceof AutogunBase autogun) {
                 // repeating rifle (ratling gun): keep aiming and fire every FireRate
                 // ticks instead of a single charged shot per draw - the item's own
@@ -131,6 +135,7 @@ public class SkavenRangedAttackGoal<T extends SkavenEntity> extends Goal {
             } else if (canSee && (i = this.actor.getTicksUsingItem()) >= 10) {
                 this.actor.stopUsingItem();
                 ((RangedAttackMob) this.actor).performRangedAttack(livingEntity, BowItem.getPowerForTime(i));
+                this.actor.getMainHandItem().set(warhammermod.utils.Registry.WHRegistry.Fireorder, warhammermod.Items.firecomponent.DEFAULT);
                 this.cooldown = this.attackInterval;
             }
         } else if (--this.cooldown <= 0 && this.seeingTargetTicker >= -60) {
