@@ -38,7 +38,7 @@ public class SkavenItemInHandLayer extends ItemInHandLayer<SkavenRenderer.Skaven
         poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180.0F));
         boolean isLeftHand = arm == HumanoidArm.LEFT;
         // 1.21.3 SkavenItemInHandLayer offsets (instead of vanilla's +-1/16, 2/16, -10/16)
-        poseStack.translate((isLeftHand ? -1.0F : 1.0F) / 16.0F, 0.1F, -0.625F);
+        poseStack.translate((isLeftHand ? -1.0F : 1.0F) / 160.0F, 0.1F, - 0.625F);//- 0.625F
         float scale = 0.8F;
         poseStack.scale(scale, scale, scale);
         if (state.attackTime > 0.0F && state.attackArm == arm && state.swingAnimationType == SwingAnimationType.STAB) {
