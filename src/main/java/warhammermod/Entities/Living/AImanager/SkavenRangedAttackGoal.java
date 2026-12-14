@@ -68,7 +68,7 @@ public class SkavenRangedAttackGoal<T extends SkavenEntity> extends Goal {
         this.actor.setAggressive(false);
         this.seeingTargetTicker = 0;
         this.cooldown = -1;
-        this.actor.stopUsingItem();
+        this.actor.releaseUsingItem(); // 26.2: releaseUsingItem runs Item.releaseUsing (resets the sling Fireorder); stopUsingItem does not
     }
 
     @Override
@@ -119,7 +119,7 @@ public class SkavenRangedAttackGoal<T extends SkavenEntity> extends Goal {
         if (this.actor.isUsingItem()) {
             int i;
             if (!canSee && this.seeingTargetTicker < -60) {
-                this.actor.stopUsingItem();
+                this.actor.releaseUsingItem(); // 26.2: releaseUsingItem runs Item.releaseUsing (resets the sling Fireorder); stopUsingItem does not
             } else if (canSee && this.actor.getMainHandItem().getItem() instanceof AutogunBase autogun) {
                 // repeating rifle (ratling gun): keep aiming and fire every FireRate
                 // ticks instead of a single charged shot per draw - the item's own
@@ -129,7 +129,7 @@ public class SkavenRangedAttackGoal<T extends SkavenEntity> extends Goal {
                     ((RangedAttackMob) this.actor).performRangedAttack(livingEntity, BowItem.getPowerForTime(i));
                 }
             } else if (canSee && (i = this.actor.getTicksUsingItem()) >= 10) {
-                this.actor.stopUsingItem();
+                this.actor.releaseUsingItem(); // 26.2: releaseUsingItem runs Item.releaseUsing (resets the sling Fireorder); stopUsingItem does not
                 ((RangedAttackMob) this.actor).performRangedAttack(livingEntity, BowItem.getPowerForTime(i));
                 this.cooldown = this.attackInterval;
             }
