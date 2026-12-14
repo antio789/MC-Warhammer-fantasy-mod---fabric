@@ -52,9 +52,9 @@ public class SkavenRenderer extends HumanoidMobRenderer<SkavenEntity, SkavenRend
         return switch (state.skavenType) {
             case "clanrat" -> CLANRAT;
             case "stormvermin" -> STORMVERMIN;
-            case "gutter_runner" -> GUTTER_RUNNER;
+            case "gutter runner" -> GUTTER_RUNNER;
             case "globadier" -> GLOBADIER;
-            case "ratling_gunner" -> RATLING_GUNNER;
+            case "ratling gunner" -> RATLING_GUNNER;
             default -> SLAVE;
         };
     }

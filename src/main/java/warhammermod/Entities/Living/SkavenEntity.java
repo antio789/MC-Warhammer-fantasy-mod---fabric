@@ -169,7 +169,7 @@ public class SkavenEntity extends PatrollingMonster implements CrossbowAttackMob
 
     public ItemStack[][][] getSkavenEquipment() {
         return new ItemStack[][][]{
-                {{}, {new ItemStack(ItemsInit.Sling)}},
+                {{functions.getRandomsword(3,this.random)}, {new ItemStack(ItemsInit.Sling)}},
                 {{functions.getRandomsword(4, this.random), new ItemStack(ItemsInit.Skaven_shield)}, {new ItemStack(ItemsInit.Warplock_jezzail)}},
                 {{new ItemStack(ItemsInit.stone_halberd)}, {functions.getRandomsword(5, this.random), new ItemStack(ItemsInit.Skaven_shield)}},
                 {{new ItemStack(ItemsInit.iron_dagger), new ItemStack(ItemsInit.iron_dagger)}},
