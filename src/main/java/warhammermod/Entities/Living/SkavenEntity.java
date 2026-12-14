@@ -237,19 +237,33 @@ public class SkavenEntity extends PatrollingMonster implements CrossbowAttackMob
     /** set when the type came from NBT (e.g. /summon ... {SkavenType:"ratling gunner"}) */
     private boolean typeSetByNbt;
 
+    /**
+     * Equipment/goals/attributes are applied exactly once, after the skaven type is set:
+     * setSkavenType fires onSyncedDataUpdated (synchronously, only when the value
+     * changes) which calls applyTypeLoadout. finalizeSpawn only calls it directly when
+     * the type did NOT change (no callback fired), otherwise it ran already.
+     */
+    private void applyTypeLoadout(ServerLevelAccessor world, DifficultyInstance difficulty) {
+        this.populateDefaultEquipmentSlots(this.random, difficulty);
+        this.populateDefaultEquipmentEnchantments(world, this.random, difficulty);
+        this.reassessWeaponGoal();
+        this.handleAttributes();
+    }
+
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficultyIn, EntitySpawnReason reason, @Nullable SpawnGroupData spawnDataIn) {
+        String previousType = this.getSkaventype();
         if (this.isPatrolLeader()) {
             setSkavenType(SkavenTypeRecord.STORMVERMIN);
         } else if (!this.typeSetByNbt) {
             setSkavenType(getrandomtype());
         }
-
-        this.populateDefaultEquipmentSlots(random, difficultyIn);
-        this.populateDefaultEquipmentEnchantments(world, random, difficultyIn);
-        this.reassessWeaponGoal();
-        this.handleAttributes();
+        // if setSkavenType changed the value, onSyncedDataUpdated already applied the
+        // loadout; only apply it here when no callback fired (type unchanged)
+        if (this.getSkaventype().equals(previousType)) {
+            this.applyTypeLoadout(world, difficultyIn);
+        }
         return super.finalizeSpawn(world, difficultyIn, reason, spawnDataIn);
     }
 
@@ -496,11 +510,10 @@ public class SkavenEntity extends PatrollingMonster implements CrossbowAttackMob
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         if (SkavenType.equals(key)) {
             this.updateSkavenSize();
-            // type changed at runtime (e.g. /data merge): re-roll weapon goal + equipment too
+            // type was set (spawn or /data merge): apply the loadout once, server-side
             if (!this.level().isClientSide()) {
-                this.reassessWeaponGoal();
                 var diff = new net.minecraft.world.DifficultyInstance(this.level().getDifficulty(), this.level().getGameTime(), 0L, 0F);
-                this.populateDefaultEquipmentSlots(this.random, diff);
+                this.applyTypeLoadout((ServerLevelAccessor) this.level(), diff);
             }
         }
         super.onSyncedDataUpdated(key);
