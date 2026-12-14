@@ -455,8 +455,13 @@ public class SkavenEntity extends PatrollingMonster implements CrossbowAttackMob
         }
         if (equipment[typepos][weapontype].length > 0) {
             this.setItemSlot(EquipmentSlot.MAINHAND, equipment[typepos][weapontype][0]);
+            // always (re)set the offhand, even to empty: populate runs twice on spawn
+            // (finalizeSpawn + onSyncedDataUpdated fired by setSkavenType), so without
+            // this a sword+shield roll followed by a jezzail roll left the shield on
             if (equipment[typepos][weapontype].length > 1) {
                 this.setItemSlot(EquipmentSlot.OFFHAND, equipment[typepos][weapontype][1]);
+            } else {
+                this.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
             }
         }
         Item item = getMainHandItem().getItem();
