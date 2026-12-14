@@ -64,7 +64,7 @@ public class RifleAttackGoal<T extends SkavenEntity & CrossbowAttackMob> extends
         this.actor.setTarget(null);
         this.seeingTargetTicker = 0;
         if (this.actor.isUsingItem()) {
-            this.actor.releaseUsingItem(); // 26.2: releaseUsingItem runs Item.releaseUsing (resets the sling Fireorder); stopUsingItem does not
+            this.actor.stopUsingItem();
             this.actor.setChargingCrossbow(false);
         }
     }
@@ -119,7 +119,7 @@ public class RifleAttackGoal<T extends SkavenEntity & CrossbowAttackMob> extends
                 this.stage = Stage.UNCHARGED;
             }
             if (this.actor.getTicksUsingItem() >= getPullTime(this.actor)) {
-                this.actor.releaseUsingItem(); // 26.2: releaseUsingItem runs Item.releaseUsing (resets the sling Fireorder); stopUsingItem does not
+                this.actor.stopUsingItem();
                 this.stage = Stage.CHARGED;
                 this.chargedTicksLeft = 20 + this.actor.getRandom().nextInt(20);
                 this.actor.setChargingCrossbow(false);
