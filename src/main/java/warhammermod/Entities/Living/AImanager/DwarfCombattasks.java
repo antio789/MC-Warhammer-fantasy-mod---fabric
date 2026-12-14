@@ -11,6 +11,8 @@ import net.minecraft.world.entity.ai.behavior.MeleeAttack;
 import net.minecraft.world.entity.ai.behavior.RunOne;
 import net.minecraft.world.entity.ai.behavior.SetEntityLookTarget;
 import net.minecraft.world.entity.ai.behavior.SetWalkTargetFromAttackTargetIfTargetOutOfReach;
+import net.minecraft.world.entity.ai.behavior.StartAttacking;
+import net.minecraft.world.entity.ai.behavior.StopAttackingIfTargetInvalid;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.player.Player;
@@ -32,11 +34,18 @@ public class DwarfCombattasks {
 
     public static ImmutableList<Pair<Integer, ? extends BehaviorControl<? super DwarfEntity>>> createPanicTasks(float speed) {
         float f = speed * 1.2f;
-        // walk TOWARDS the attack target like the piglin brute (PiglinBruteAi uses
-        // SetWalkTargetFromAttackTargetIfTargetOutOfReach + MeleeAttack) - the 1.21.3
-        // version used GoToRememberedPositionTask/RangedApproachTask, i.e. also towards;
-        // the port had SetWalkTargetAwayFrom here, so the dwarf fled from its target
-        return ImmutableList.of(Pair.of(0, StopPanickingTaskDwarf.create()),
+        // piglin-style fight (PiglinAi.initFightActivity, melee path): stop when the
+        // target is invalid, walk TOWARDS the attack target when out of reach, melee.
+        // No retreat for the dwarf (user: only when it cannot reach the target, which
+        // SetWalkTargetFromAttackTargetIfTargetOutOfReach already covers). The 1.21.3
+        // port had SetWalkTargetAwayFrom here, so the dwarf fled from its target.
+        return ImmutableList.of(
+                Pair.of(0, StopPanickingTaskDwarf.create()),
+                // piglin-style targeting (PiglinAi puts StartAttacking in IDLE+FIGHT):
+                // convert NEAREST_HOSTILE/ANGRY_AT into ATTACK_TARGET so the dwarf
+                // engages on sight instead of only when hurt
+                Pair.of(1, StartAttacking.create((level, dwarf) -> true, DwarfCombattasks::getPreferredTarget)),
+                Pair.of(1, StopAttackingIfTargetInvalid.create((level, target) -> !target.isAlive())),
                 Pair.of(1, SetWalkTargetFromAttackTargetIfTargetOutOfReach.create(f)),
                 Pair.of(1, MeleeAttack.create(20)),
                 Pair.of(3, GoToPointOfInterestTaskDwarf.create(f, 2)),
