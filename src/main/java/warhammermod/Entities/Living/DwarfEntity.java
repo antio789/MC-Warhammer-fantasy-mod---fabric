@@ -161,8 +161,13 @@ public class DwarfEntity extends AbstractVillager implements ReputationEventHand
      */
     protected void updateAttributes() {
         if (this.getProfession() == DwarfProfessionRecord.Slayer) {
+            // Slayer: no armor, but hits harder (zombie-level AD 3) and runs faster (0.4)
             var armor = this.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
             if (armor != null) armor.setBaseValue(0);
+            var ad = this.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+            if (ad != null) ad.setBaseValue(3.0);
+            var speed = this.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+            if (speed != null) speed.setBaseValue(0.4);
         }
     }
 
@@ -305,6 +310,7 @@ public class DwarfEntity extends AbstractVillager implements ReputationEventHand
         if (getProfession() != prof) {
             this.offers = null;
             this.setEquipment(prof);
+            this.updateAttributes();
         }
         if (entityData.get(Profession) != DwarfProfessionRecord.Lord.ID()) {
             this.entityData.set(Profession, prof.ID());
