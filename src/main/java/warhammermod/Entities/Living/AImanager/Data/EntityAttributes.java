@@ -8,7 +8,7 @@ public class EntityAttributes {
     public static AttributeSupplier.Builder registerDwarfTypesattributes() {
         double speed = 0.35; // piglin fight speed (Piglin.createAttributes uses 0.35); was 0.4, which made the dwarf charge slower than a piglin
         double armor = 2;
-        double AD = 2;
+        double AD = 3; // zombie-level base damage (piglin is 5.0); was 2
         double followrange = 48;
 
         return DwarfAttributes(speed, followrange, armor, AD);
