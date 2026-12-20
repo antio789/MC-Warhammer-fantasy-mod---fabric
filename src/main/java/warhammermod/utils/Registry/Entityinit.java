@@ -55,9 +55,7 @@ public class Entityinit {
 
         FabricDefaultAttributeRegistry.register(SKAVEN, SkavenEntity.createMonsterAttributes());
         FabricDefaultAttributeRegistry.register(Pegasus, PegasusEntity.createBaseHorseAttributes());
-        // base attributes so the dwarf has attribute instances at all (the per-entity
-        // values like movement speed are set in DwarfEntity, see updateAttributes there)
-        FabricDefaultAttributeRegistry.register(DWARF, net.minecraft.world.entity.Mob.createMobAttributes());
+        FabricDefaultAttributeRegistry.register(DWARF, DwarfEntity.createAttributes());
 
         SKAVEN_SPAWN_EGG = ItemsInit.register("skaven_egg", properties -> new SpawnEggItem(properties.spawnEgg(SKAVEN)));
         Pegasus_SPAWN_EGG = ItemsInit.register("pegasus_egg", properties -> new SpawnEggItem(properties.spawnEgg(Pegasus)));

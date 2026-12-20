@@ -154,19 +154,20 @@ public class DwarfEntity extends AbstractVillager implements ReputationEventHand
         updateAttributes();
     }
 
+    /** type-wide defaults, like Villager.createAttributes - piglin fight speed (Piglin uses 0.35) */
+    public static net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder createAttributes() {
+        return net.minecraft.world.entity.Mob.createMobAttributes().add(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED, 0.35F);
+    }
+
     /**
      * where modifications are needed (1.21.3 updateAttributes): Slayer profession has
-     * no armor, and the dwarf fights at piglin speed (Piglin uses MOVEMENT_SPEED 0.35)
-     * - without this the attribute fell back to the generic default and the dwarf
-     * charged much slower than a piglin.
+     * no armor. Per-profession, per-instance tweak - belongs here, not in createAttributes.
      */
     protected void updateAttributes() {
         if (this.getProfession() == DwarfProfessionRecord.Slayer) {
             var armor = this.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
             if (armor != null) armor.setBaseValue(0);
         }
-        var speed = this.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
-        if (speed != null) speed.setBaseValue(0.35F);
     }
 
     @Override
