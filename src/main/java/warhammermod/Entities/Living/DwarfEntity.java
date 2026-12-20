@@ -167,9 +167,9 @@ public class DwarfEntity extends AbstractVillager implements ReputationEventHand
         List<net.minecraft.world.entity.ai.ActivityData<DwarfEntity>> activities = new java.util.ArrayList<>();
         if (dwarf.isBaby()) {
             entityActivity(activities, net.minecraft.world.entity.schedule.Activity.PLAY, DwarfVillagerTasks.createPlayTasks(0.5F));
-            entityActivity(activities, net.minecraft.world.entity.schedule.Activity.PANIC, DwarfCombattasks.createPanicTasks(0.5F));
+            entityActivity(activities, net.minecraft.world.entity.schedule.Activity.PANIC, DwarfCombattasks.createPanicTasks(1.0F));
         } else {
-            entityActivity(activities, net.minecraft.world.entity.schedule.Activity.PANIC, DwarfCombattasks.createPanicTasks(0.5F));
+            entityActivity(activities, net.minecraft.world.entity.schedule.Activity.PANIC, DwarfCombattasks.createPanicTasks(1.0F));
             entityActivity(activities, net.minecraft.world.entity.schedule.Activity.WORK, DwarfVillagerTasks.createWorkTasks(profession, 0.5F),
                     ImmutableSet.of(Pair.of(MemoryModuleType.JOB_SITE, MemoryStatus.VALUE_PRESENT)));
         }
