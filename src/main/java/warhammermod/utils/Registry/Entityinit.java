@@ -55,10 +55,9 @@ public class Entityinit {
 
         FabricDefaultAttributeRegistry.register(SKAVEN, SkavenEntity.createMonsterAttributes());
         FabricDefaultAttributeRegistry.register(Pegasus, PegasusEntity.createBaseHorseAttributes());
-        // piglin-style attributes (Piglin.createAttributes uses MOVEMENT_SPEED 0.35):
-        // without this the dwarf fell back to the generic 0.25 default and charged far
-        // slower than a piglin even with a 1.0 walk speed modifier
-        FabricDefaultAttributeRegistry.register(DWARF, net.minecraft.world.entity.Mob.createMobAttributes().add(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED, 0.35F));
+        // base attributes so the dwarf has attribute instances at all (the per-entity
+        // values like movement speed are set in DwarfEntity, see updateAttributes there)
+        FabricDefaultAttributeRegistry.register(DWARF, net.minecraft.world.entity.Mob.createMobAttributes());
 
         SKAVEN_SPAWN_EGG = ItemsInit.register("skaven_egg", properties -> new SpawnEggItem(properties.spawnEgg(SKAVEN)));
         Pegasus_SPAWN_EGG = ItemsInit.register("pegasus_egg", properties -> new SpawnEggItem(properties.spawnEgg(Pegasus)));

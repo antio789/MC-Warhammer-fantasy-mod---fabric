@@ -151,6 +151,22 @@ public class DwarfEntity extends AbstractVillager implements ReputationEventHand
         this.setCanPickUpLoot(true);
         this.setVillagerDataBase();
         this.setEquipment(this.getProfession());
+        updateAttributes();
+    }
+
+    /**
+     * where modifications are needed (1.21.3 updateAttributes): Slayer profession has
+     * no armor, and the dwarf fights at piglin speed (Piglin uses MOVEMENT_SPEED 0.35)
+     * - without this the attribute fell back to the generic default and the dwarf
+     * charged much slower than a piglin.
+     */
+    protected void updateAttributes() {
+        if (this.getProfession() == DwarfProfessionRecord.Slayer) {
+            var armor = this.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
+            if (armor != null) armor.setBaseValue(0);
+        }
+        var speed = this.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+        if (speed != null) speed.setBaseValue(0.35F);
     }
 
     @Override
@@ -167,7 +183,8 @@ public class DwarfEntity extends AbstractVillager implements ReputationEventHand
         List<net.minecraft.world.entity.ai.ActivityData<DwarfEntity>> activities = new java.util.ArrayList<>();
         if (dwarf.isBaby()) {
             entityActivity(activities, net.minecraft.world.entity.schedule.Activity.PLAY, DwarfVillagerTasks.createPlayTasks(0.5F));
-            entityActivity(activities, net.minecraft.world.entity.schedule.Activity.PANIC, DwarfCombattasks.createPanicTasks(1.0F));
+            // babies flee like villagers when panicking (getPanicPackage), they don't charge
+            entityActivity(activities, net.minecraft.world.entity.schedule.Activity.PANIC, DwarfVillagerTasks.createPanicTasks(0.5F));
         } else {
             entityActivity(activities, net.minecraft.world.entity.schedule.Activity.PANIC, DwarfCombattasks.createPanicTasks(1.0F));
             entityActivity(activities, net.minecraft.world.entity.schedule.Activity.WORK, DwarfVillagerTasks.createWorkTasks(profession, 0.5F),
