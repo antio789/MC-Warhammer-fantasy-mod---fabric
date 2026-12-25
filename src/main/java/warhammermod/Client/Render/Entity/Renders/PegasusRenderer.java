@@ -40,7 +40,10 @@ public class PegasusRenderer extends AbstractHorseRenderer<PegasusEntity, Pegasu
     private static final Identifier PEGASUS_DARK_BROWN = Identifier.fromNamespaceAndPath("warhammermod", "textures/entity/pegasus/pegasus_darkbrown.png");
 
     public PegasusRenderer(EntityRendererProvider.Context context) {
-        super(context, new PegasusModel(context.bakeLayer(Clientside.Pegasus)), new PegasusModel(context.bakeLayer(Clientside.Pegasus)));
+        // 26.2 AgeableMobRenderer picks babyModel when state.isBaby - vanilla passes
+        // BabyHorseModel(HORSE_BABY); we pass a PegasusModel baked from the baby layer
+        // (adult model for babies was why baby pegasi rendered adult-sized)
+        super(context, new PegasusModel(context.bakeLayer(Clientside.Pegasus)), new PegasusModel(context.bakeLayer(Clientside.Pegasus_baby)));
         // markings overlay (state.markings is set in extractRenderState)
         this.addLayer(new PegasusMarkingsLayer(this));
         // horse body armor (state.bodyArmorItem, filled by AbstractHorseRenderer.extractRenderState).

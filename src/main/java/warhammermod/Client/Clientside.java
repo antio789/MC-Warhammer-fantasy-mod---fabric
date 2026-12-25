@@ -53,6 +53,7 @@ public class Clientside implements ClientModInitializer {
     // model layers
     public static final ModelLayerLocation Skaven = new ModelLayerLocation(location("skaven"), "main");
     public static final ModelLayerLocation Pegasus = new ModelLayerLocation(location("pegasus"), "main");
+    public static final ModelLayerLocation Pegasus_baby = new ModelLayerLocation(location("pegasus"), "baby");
     public static final ModelLayerLocation Dwarf = new ModelLayerLocation(location("dwarf"), "main");
     public static final ModelLayerLocation Bullet = new ModelLayerLocation(location("bullet"), "main");
     public static final ModelLayerLocation WarpBullet = new ModelLayerLocation(location("warpbullet"), "main");
@@ -125,6 +126,7 @@ public class Clientside implements ClientModInitializer {
         ModelLayerRegistry.registerModelLayer(Repeater, RepeaterModel::createLayer);
         ModelLayerRegistry.registerModelLayer(Skaven, SkavenModel::createBodyLayer);
         ModelLayerRegistry.registerModelLayer(Pegasus, PegasusModel::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(Pegasus_baby, PegasusModel::createBabyLayer);
         ModelLayerRegistry.registerModelLayer(Dwarf, DwarfModel::createBodyLayer);
         ModelLayerRegistry.registerModelLayer(Bullet, ProjectileModel::createLayer);
         ModelLayerRegistry.registerModelLayer(WarpBullet, WarpBulletModel::createLayer);
