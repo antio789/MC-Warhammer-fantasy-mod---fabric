@@ -31,6 +31,7 @@ public class PegasusRenderer extends AbstractHorseRenderer<PegasusEntity, Pegasu
     }
 
     private static final Identifier PEGASUS_TEXTURE = Identifier.fromNamespaceAndPath("warhammermod", "textures/entity/pegasus.png");
+    private static final Identifier PEGASUS_BABY_TEXTURE = Identifier.fromNamespaceAndPath("warhammermod", "textures/entity/pegasus/pegasus_baby.png");
     private static final Identifier PEGASUS_WHITE = Identifier.fromNamespaceAndPath("warhammermod", "textures/entity/pegasus/pegasus_white.png");
     private static final Identifier PEGASUS_BLACK = Identifier.fromNamespaceAndPath("warhammermod", "textures/entity/pegasus/pegasus_black.png");
     private static final Identifier PEGASUS_BROWN = Identifier.fromNamespaceAndPath("warhammermod", "textures/entity/pegasus/pegasus_brown.png");
@@ -82,6 +83,10 @@ public class PegasusRenderer extends AbstractHorseRenderer<PegasusEntity, Pegasu
 
     @Override
     public Identifier getTextureLocation(PegasusRenderState state) {
+        // the baby model uses the 64x64 baby sheet (vanilla baby-horse UV layout)
+        if (state.isBaby) {
+            return PEGASUS_BABY_TEXTURE;
+        }
         if (state.mixblood) {
             return switch (state.variant) {
                 case BLACK -> PEGASUS_BLACK;

@@ -35,12 +35,13 @@ public class PegasusModel extends HorseModel {
 
     public PegasusModel(ModelPart root) {
         super(root);
-        this.wingRbone = root.getChild("rwing");
-        this.wingLbone = root.getChild("lwing");
-        this.wingLlarge = this.wingLbone.getChild("llarge");
-        this.wingLend = this.wingLbone.getChild("leftend");
-        this.wingRlarge = this.wingRbone.getChild("rlarge");
-        this.wingRend = this.wingRbone.getChild("rightend");
+        // the baby layer has no wing parts (64x64 baby texture has no room for them)
+        this.wingRbone = root.hasChild("rwing") ? root.getChild("rwing") : null;
+        this.wingLbone = root.hasChild("lwing") ? root.getChild("lwing") : null;
+        this.wingLlarge = this.wingLbone != null && this.wingLbone.hasChild("llarge") ? this.wingLbone.getChild("llarge") : null;
+        this.wingLend = this.wingLbone != null && this.wingLbone.hasChild("leftend") ? this.wingLbone.getChild("leftend") : null;
+        this.wingRlarge = this.wingRbone != null && this.wingRbone.hasChild("rlarge") ? this.wingRbone.getChild("rlarge") : null;
+        this.wingRend = this.wingRbone != null && this.wingRbone.hasChild("rightend") ? this.wingRbone.getChild("rightend") : null;
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -62,50 +63,23 @@ public class PegasusModel extends HorseModel {
     }
 
     /**
-     * Baby layer: the real 26.2 baby-horse mesh (BabyHorseModel.createBabyMesh geometry,
-     * bigger head) but with every part's texOffs remapped to the ADULT horse layout that
-     * pegasus.png follows - the baby mesh's own UVs point into the 64x64 baby sheet and
-     * would sample wrong/transparent regions of our texture. Wings added on top.
-     * Declared 128x128 like the adult layer and NOT 1.1-scaled, mirroring vanilla
-     * ModelLayers.HORSE_BABY.
+     * Baby layer: the vanilla 26.2 baby-horse mesh (BabyHorseModel.createBabyMesh) with
+     * its ORIGINAL UVs, declared 64x64 - the foal renders with pegasus_baby.png (a 64x64
+     * downscale of the pegasus sheet's horse region), so the baby UVs sample real
+     * pegasus colors. No wings on the foal (the 64x64 sheet has no room for them).
      */
     public static LayerDefinition createBabyLayer() {
-        CubeDeformation g = CubeDeformation.NONE;
-        MeshDefinition mesh = new MeshDefinition();
-        PartDefinition root = mesh.getRoot();
-        PartDefinition body = root.addOrReplaceChild("body",
-                CubeListBuilder.create().texOffs(0, 32).addBox(-4.0F, -3.5F, -7.0F, 8.0F, 7.0F, 14.0F, g),
-                PartPose.offset(0.0F, 12.5F, 0.0F));
-        body.addOrReplaceChild("tail",
-                CubeListBuilder.create().texOffs(42, 36).addBox(-1.5F, -1.5F, -1.0F, 3.0F, 3.0F, 8.0F, g),
-                PartPose.offsetAndRotation(0.0F, -1.0F, 7.0F, -0.7418F, 0.0F, 0.0F));
-        root.addOrReplaceChild("left_hind_leg", CubeListBuilder.create().texOffs(48, 21).addBox(-1.5F, -1.0F, -1.5F, 3.0F, 9.0F, 3.0F, g), PartPose.offset(2.4F, 16.0F, 5.4F));
-        root.addOrReplaceChild("right_hind_leg", CubeListBuilder.create().texOffs(48, 21).addBox(-1.5F, -1.0F, -1.5F, 3.0F, 9.0F, 3.0F, g), PartPose.offset(-2.4F, 16.0F, 5.4F));
-        root.addOrReplaceChild("left_front_leg", CubeListBuilder.create().texOffs(48, 21).addBox(-1.5F, -1.0F, -1.5F, 3.0F, 9.0F, 3.0F, g), PartPose.offset(2.4F, 16.0F, -5.4F));
-        root.addOrReplaceChild("right_front_leg", CubeListBuilder.create().texOffs(48, 21).addBox(-1.5F, -1.0F, -1.5F, 3.0F, 9.0F, 3.0F, g), PartPose.offset(-2.4F, 16.0F, -5.4F));
-        PartDefinition headParts = root.addOrReplaceChild("head_parts",
-                CubeListBuilder.create().texOffs(0, 35).addBox(-2.0F, -6.0F, -2.0F, 4.0F, 8.0F, 4.0F, g),
-                PartPose.offsetAndRotation(0.0F, 10.0F, -6.0F, 0.6109F, 0.0F, 0.0F));
-        PartDefinition head = headParts.addOrReplaceChild("head",
-                CubeListBuilder.create().texOffs(0, 13).addBox(-3.0F, -3.9484F, -6.705F, 6.0F, 4.0F, 9.0F, g),
-                PartPose.offset(0.0F, -6.0516F, -0.2951F));
-        head.addOrReplaceChild("left_ear", CubeListBuilder.create().texOffs(19, 16).addBox(-1.0F, -2.5F, -0.8F, 2.0F, 3.0F, 1.0F, g), PartPose.offsetAndRotation(2.0F, -4.2484F, 1.9451F, 0.0F, 0.0F, 0.2618F));
-        head.addOrReplaceChild("right_ear", CubeListBuilder.create().texOffs(19, 16).addBox(-1.0F, -2.5F, -0.5F, 2.0F, 3.0F, 1.0F, g), PartPose.offsetAndRotation(-2.0F, -4.2484F, 1.645F, 0.0F, 0.0F, -0.2618F));
-        // wings (pegasus texture rows 65+, i.e. within the 128x128 layout)
-        PartDefinition rightwing = root.addOrReplaceChild("rwing", CubeListBuilder.create().texOffs(0, 65).addBox(-21.0F, -1.0F, -1.0F, 21, 2, 2), PartPose.offset(-4.5F, 5.0F, -6.5F));
-        PartDefinition leftwing = root.addOrReplaceChild("lwing", CubeListBuilder.create().texOffs(0, 65).addBox(0.0F, -1.0F, -1.0F, 21, 2, 2), PartPose.offset(4.5F, 5.0F, -6.5F));
-        leftwing.addOrReplaceChild("llarge", CubeListBuilder.create().texOffs(0, 70).addBox(0.0F, -0.5F, 0.5F, 20, 1, 15), PartPose.ZERO);
-        rightwing.addOrReplaceChild("rlarge", CubeListBuilder.create().texOffs(0, 70).addBox(0.0F, -0.5F, 0.5F, 20, 1, 15), PartPose.offset(-20.0F, 0.0F, 0.0F));
-        leftwing.addOrReplaceChild("leftend", CubeListBuilder.create().texOffs(8, 87).addBox(0.0F, -0.5F, 0.5F, 20, 1, 15), PartPose.offset(20.0F, 0.0F, 0.0F));
-        rightwing.addOrReplaceChild("rightend", CubeListBuilder.create().texOffs(8, 104).addBox(-15.0F, -0.5F, 0.5F, 15, 1, 15), PartPose.offset(-20.0F, 0.0F, 0.0F));
-        return LayerDefinition.create(mesh, 128, 128);
+        return LayerDefinition.create(net.minecraft.client.model.animal.equine.BabyHorseModel.createBabyMesh(CubeDeformation.NONE), 64, 64);
     }
-
-
 
     @Override
     public void setupAnim(EquineRenderState state) {
         super.setupAnim(state);
+
+        // the baby layer has no wing parts
+        if (this.wingRbone == null) {
+            return;
+        }
 
         // scale the wings down on babies (the baby mesh is used for them)
         float wingScale = state.isBaby ? 0.6F : 1.0F;
