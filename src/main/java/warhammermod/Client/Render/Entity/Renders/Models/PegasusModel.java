@@ -67,6 +67,13 @@ public class PegasusModel extends HorseModel {
     public void setupAnim(EquineRenderState state) {
         super.setupAnim(state);
 
+        // baby look (model is pose-scaled 0.5 by the renderer): proportionally bigger
+        // head, like the vanilla baby horse - same mesh/texture, so UVs stay correct
+        float headScale = state.isBaby ? 1.35F : 1.0F;
+        this.headParts.xScale = headScale;
+        this.headParts.yScale = headScale;
+        this.headParts.zScale = headScale;
+
         boolean stationaryFlying = false;
         boolean elytraFly = false;
         boolean fallingFast = false;
