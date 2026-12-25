@@ -81,6 +81,15 @@ public class PegasusModel extends HorseModel {
     public void setupAnim(EquineRenderState state) {
         super.setupAnim(state);
 
+        // scale the wings down on babies (children inherit the bone's scale)
+        float wingScale = state.isBaby ? 0.5F : 1.0F;
+        this.wingRbone.xScale = wingScale;
+        this.wingRbone.yScale = wingScale;
+        this.wingRbone.zScale = wingScale;
+        this.wingLbone.xScale = wingScale;
+        this.wingLbone.yScale = wingScale;
+        this.wingLbone.zScale = wingScale;
+
         boolean stationaryFlying = false;
         boolean elytraFly = false;
         boolean fallingFast = false;

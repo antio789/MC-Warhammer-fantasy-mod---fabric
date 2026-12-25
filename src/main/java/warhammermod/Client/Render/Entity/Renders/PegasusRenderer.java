@@ -55,7 +55,9 @@ public class PegasusRenderer extends AbstractHorseRenderer<PegasusEntity, Pegasu
                 new net.minecraft.client.model.animal.equine.HorseModel(context.bakeLayer(ModelLayers.HORSE_ARMOR)), null, 2));
         // saddle (state.saddle)
         this.addLayer(new SimpleEquipmentLayer<>(this, context.getEquipmentRenderer(),
-                EquipmentClientInfo.LayerType.HORSE_SADDLE, state -> state.saddle,
+                // no saddle on babies (vanilla blocks equipping it on babies via
+                // canUseSlot, but a dispenser/item-command saddle would still render)
+                EquipmentClientInfo.LayerType.HORSE_SADDLE, state -> state.isBaby ? net.minecraft.world.item.ItemStack.EMPTY : state.saddle,
                 new EquineSaddleModel(context.bakeLayer(ModelLayers.HORSE_SADDLE)), null, 2));
     }
 
