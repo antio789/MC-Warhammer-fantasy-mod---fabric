@@ -43,10 +43,13 @@ public class PegasusRenderer extends AbstractHorseRenderer<PegasusEntity, Pegasu
         super(context, new PegasusModel(context.bakeLayer(Clientside.Pegasus)), new PegasusModel(context.bakeLayer(Clientside.Pegasus)));
         // markings overlay (state.markings is set in extractRenderState)
         this.addLayer(new PegasusMarkingsLayer(this));
-        // horse body armor (state.bodyArmorItem, filled by AbstractHorseRenderer.extractRenderState)
+        // horse body armor (state.bodyArmorItem, filled by AbstractHorseRenderer.extractRenderState).
+        // Use the dedicated HORSE_ARMOR model like vanilla 26.2 HorseRenderer and the 1.21.3
+        // PegasusArmorFeatureRenderer - the armor textures are laid out for that model, not for
+        // the pegasus body model
         this.addLayer(new SimpleEquipmentLayer<>(this, context.getEquipmentRenderer(),
                 EquipmentClientInfo.LayerType.HORSE_BODY, state -> state.bodyArmorItem,
-                new PegasusModel(context.bakeLayer(Clientside.Pegasus)), null, 2));
+                new net.minecraft.client.model.animal.equine.HorseModel(context.bakeLayer(ModelLayers.HORSE_ARMOR)), null, 2));
         // saddle (state.saddle)
         this.addLayer(new SimpleEquipmentLayer<>(this, context.getEquipmentRenderer(),
                 EquipmentClientInfo.LayerType.HORSE_SADDLE, state -> state.saddle,
