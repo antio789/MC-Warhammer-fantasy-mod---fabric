@@ -54,7 +54,11 @@ public class PegasusModel extends HorseModel {
         leftwing.addOrReplaceChild("leftend", CubeListBuilder.create().texOffs(8, 87).addBox(0.0F, -0.5F, 0.5F, 20, 1, 15), PartPose.offset(20.0F, 0.0F, 0.0F));
         rightwing.addOrReplaceChild("rightend", CubeListBuilder.create().texOffs(8, 104).addBox(-15.0F, -0.5F, 0.5F, 15, 1, 15), PartPose.offset(-20.0F, 0.0F, 0.0F));
 
-        return LayerDefinition.create(mesh, 128, 128);
+        // 26.2 scales the vanilla horse mesh (and saddle) by 1.1 at bake time
+        // (LayerDefinitions: horseBodyLayer.apply(MeshTransformer.scaling(1.1F))).
+        // Without it the pegasus body renders ~9% smaller and lower than a horse and
+        // the (1.1-scaled) saddle floats above it.
+        return LayerDefinition.create(mesh, 128, 128).apply(net.minecraft.client.model.geom.builders.MeshTransformer.scaling(1.1F));
     }
 
     @Override
