@@ -32,6 +32,7 @@ public class PegasusModel extends HorseModel {
     private float wingDirection = 0.08F;
     private float wingAngleElytra = 0.1F;
     private float prevAgeInTicks;
+    private boolean isBaby;
 
     public PegasusModel(ModelPart root) {
         super(root);
@@ -73,7 +74,17 @@ public class PegasusModel extends HorseModel {
     }
 
     @Override
+    protected float getTailXRotOffset() {
+        // vanilla BabyHorseModel hangs the foal's tail down (-PI/2); the adult uses 0.
+        // PegasusModel extends HorseModel, so without this the foal gets the adult angle
+        // and its tail points up. The flag is set from the render state each frame before
+        // super.setupAnim() reads it.
+        return this.isBaby ? (float) (-Math.PI / 2) : super.getTailXRotOffset();
+    }
+
+    @Override
     public void setupAnim(EquineRenderState state) {
+        this.isBaby = state.isBaby;
         super.setupAnim(state);
 
         // the baby layer has no wing parts
