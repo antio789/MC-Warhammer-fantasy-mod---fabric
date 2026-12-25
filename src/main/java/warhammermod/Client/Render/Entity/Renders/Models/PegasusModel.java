@@ -10,6 +10,7 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.entity.state.EquineRenderState;
+import net.minecraft.util.Mth;
 import warhammermod.Client.Render.Entity.Renders.PegasusRenderer;
 
 /**
@@ -84,13 +85,32 @@ public class PegasusModel extends HorseModel {
         return LayerDefinition.create(mesh, 128, 128);
     }
 
+    // BabyHorseModel animation overrides. PegasusModel extends HorseModel (adult), so the
+    // foal would otherwise inherit the adult values. The isBaby flag is set from the render
+    // state at the top of setupAnim(), before super.setupAnim() reads these.
     @Override
     protected float getTailXRotOffset() {
-        // vanilla BabyHorseModel hangs the foal's tail down (-PI/2); the adult uses 0.
-        // PegasusModel extends HorseModel, so without this the foal gets the adult angle
-        // and its tail points up. The flag is set from the render state each frame before
-        // super.setupAnim() reads it.
         return this.isBaby ? (float) (-Math.PI / 2) : super.getTailXRotOffset();
+    }
+
+    @Override
+    protected float getLegStandingYOffset() {
+        return this.isBaby ? 4.0F : super.getLegStandingYOffset();
+    }
+
+    @Override
+    protected float getLegStandingZOffset() {
+        return this.isBaby ? 0.0F : super.getLegStandingZOffset();
+    }
+
+    @Override
+    protected void animateHeadPartsPlacement(float eating, float standing) {
+        if (this.isBaby) {
+            this.headParts.y = this.headParts.y + Mth.lerp(eating, Mth.lerp(standing, 0.0F, -2.0F), 2.0F);
+            this.headParts.z = Mth.lerp(standing, this.headParts.z, -4.0F);
+        } else {
+            super.animateHeadPartsPlacement(eating, standing);
+        }
     }
 
     @Override
