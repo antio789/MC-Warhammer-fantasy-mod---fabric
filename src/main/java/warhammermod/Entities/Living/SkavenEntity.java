@@ -250,6 +250,19 @@ public class SkavenEntity extends PatrollingMonster implements CrossbowAttackMob
         this.handleAttributes();
     }
 
+    /**
+     * Only the patrol spawner should create leaders: vanilla
+     * PatrollingMonster.finalizeSpawn gives ANY non-patrol spawn (incl. spawn eggs)
+     * a 6% chance to become a patrol leader and equips the ominous banner in the
+     * HEAD slot - that's why egg-spawned skaven sometimes had a banner without being
+     * stormvermin. SkavenPatrolSpawner calls setPatrolLeader(true) directly, which
+     * doesn't go through canBeLeader, so captains still work.
+     */
+    @Override
+    public boolean canBeLeader() {
+        return false;
+    }
+
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficultyIn, EntitySpawnReason reason, @Nullable SpawnGroupData spawnDataIn) {
