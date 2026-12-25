@@ -61,34 +61,11 @@ public class PegasusModel extends HorseModel {
         return LayerDefinition.create(mesh, 128, 128).apply(net.minecraft.client.model.geom.builders.MeshTransformer.scaling(1.1F));
     }
 
-    /**
-     * Baby layer: vanilla BabyHorseModel.createBabyMesh plus the wings (26.2 registers
-     * ModelLayers.HORSE_BABY unscaled, so no 1.1 transform here either).
-     */
-    public static LayerDefinition createBabyLayer() {
-        MeshDefinition mesh = net.minecraft.client.model.animal.equine.BabyHorseModel.createBabyMesh(CubeDeformation.NONE);
-        PartDefinition root = mesh.getRoot();
-        PartDefinition rightwing = root.addOrReplaceChild("rwing", CubeListBuilder.create().texOffs(0, 65).addBox(-21.0F, -1.0F, -1.0F, 21, 2, 2), PartPose.offset(-4.5F, 5.0F, -6.5F));
-        PartDefinition leftwing = root.addOrReplaceChild("lwing", CubeListBuilder.create().texOffs(0, 65).addBox(0.0F, -1.0F, -1.0F, 21, 2, 2), PartPose.offset(4.5F, 5.0F, -6.5F));
-        leftwing.addOrReplaceChild("llarge", CubeListBuilder.create().texOffs(0, 70).addBox(0.0F, -0.5F, 0.5F, 20, 1, 15), PartPose.ZERO);
-        rightwing.addOrReplaceChild("rlarge", CubeListBuilder.create().texOffs(0, 70).addBox(0.0F, -0.5F, 0.5F, 20, 1, 15), PartPose.offset(-20.0F, 0.0F, 0.0F));
-        leftwing.addOrReplaceChild("leftend", CubeListBuilder.create().texOffs(8, 87).addBox(0.0F, -0.5F, 0.5F, 20, 1, 15), PartPose.offset(20.0F, 0.0F, 0.0F));
-        rightwing.addOrReplaceChild("rightend", CubeListBuilder.create().texOffs(8, 104).addBox(-15.0F, -0.5F, 0.5F, 15, 1, 15), PartPose.offset(-20.0F, 0.0F, 0.0F));
-        return LayerDefinition.create(mesh, 128, 128);
-    }
+
 
     @Override
     public void setupAnim(EquineRenderState state) {
         super.setupAnim(state);
-
-        // scale the wings down on babies (children inherit the bone's scale)
-        float wingScale = state.isBaby ? 0.5F : 1.0F;
-        this.wingRbone.xScale = wingScale;
-        this.wingRbone.yScale = wingScale;
-        this.wingRbone.zScale = wingScale;
-        this.wingLbone.xScale = wingScale;
-        this.wingLbone.yScale = wingScale;
-        this.wingLbone.zScale = wingScale;
 
         boolean stationaryFlying = false;
         boolean elytraFly = false;
