@@ -40,11 +40,10 @@ public class PegasusRenderer extends AbstractHorseRenderer<PegasusEntity, Pegasu
     private static final Identifier PEGASUS_DARK_BROWN = Identifier.fromNamespaceAndPath("warhammermod", "textures/entity/pegasus/pegasus_darkbrown.png");
 
     public PegasusRenderer(EntityRendererProvider.Context context) {
-        // Babies use the SAME adult PegasusModel (its UVs match the pegasus texture sheet;
-        // the vanilla BabyHorseModel mesh samples a different layout and renders wrong
-        // patches on our texture) and are scaled 0.5 in scale() below - 26.2's
-        // AgeableMobRenderer no longer pose-scales babies, it only swaps to a baby mesh
-        super(context, new PegasusModel(context.bakeLayer(Clientside.Pegasus)), new PegasusModel(context.bakeLayer(Clientside.Pegasus)));
+        // 26.2 AgeableMobRenderer swaps to babyModel when state.isBaby: pass the real
+        // baby-horse-shaped PegasusModel (Pegasus_baby layer, texOffs remapped to the
+        // pegasus texture layout)
+        super(context, new PegasusModel(context.bakeLayer(Clientside.Pegasus)), new PegasusModel(context.bakeLayer(Clientside.Pegasus_baby)));
         // markings overlay (state.markings is set in extractRenderState)
         this.addLayer(new PegasusMarkingsLayer(this));
         // horse body armor (state.bodyArmorItem, filled by AbstractHorseRenderer.extractRenderState).
@@ -65,16 +64,6 @@ public class PegasusRenderer extends AbstractHorseRenderer<PegasusEntity, Pegasu
     @Override
     public PegasusRenderState createRenderState() {
         return new PegasusRenderState();
-    }
-
-    @Override
-    protected void scale(PegasusRenderState state, com.mojang.blaze3d.vertex.PoseStack poseStack) {
-        super.scale(state, poseStack);
-        // babies render with the adult model, so scale the pose down like 1.21.3 did
-        // (26.2 AgeableMobRenderer only swaps the mesh, it no longer pose-scales)
-        if (state.isBaby) {
-            poseStack.scale(0.5F, 0.5F, 0.5F);
-        }
     }
 
     @Override
