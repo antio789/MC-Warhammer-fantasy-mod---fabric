@@ -36,7 +36,6 @@ public class PegasusModel extends HorseModel {
 
     public PegasusModel(ModelPart root) {
         super(root);
-        // the baby layer has no wing parts (64x64 baby texture has no room for them)
         this.wingRbone = root.hasChild("rwing") ? root.getChild("rwing") : null;
         this.wingLbone = root.hasChild("lwing") ? root.getChild("lwing") : null;
         this.wingLlarge = this.wingLbone != null && this.wingLbone.hasChild("llarge") ? this.wingLbone.getChild("llarge") : null;
@@ -64,13 +63,25 @@ public class PegasusModel extends HorseModel {
     }
 
     /**
-     * Baby layer: the vanilla 26.2 baby-horse mesh (BabyHorseModel.createBabyMesh) with
-     * its ORIGINAL UVs, declared 64x64 - the foal renders with pegasus_baby.png (a 64x64
-     * downscale of the pegasus sheet's horse region), so the baby UVs sample real
-     * pegasus colors. No wings on the foal (the 64x64 sheet has no room for them).
+     * Baby layer: the vanilla 26.2 baby-horse mesh (BabyHorseModel.createBabyMesh) plus
+     * foal-sized wings (same rwing/lwing + large/end structure as the adult, scaled down
+     * and sat on the foal's back). Declared 128x128: the body keeps its original 64x64
+     * UVs in the top-left of the sheet (layer==texture size, so texel==texOffs and the
+     * body renders identically to the old 64x64 layout), and the wings use the free
+     * space at x>=64. Renders with the 128x128 pegasus_baby.png.
      */
     public static LayerDefinition createBabyLayer() {
-        return LayerDefinition.create(net.minecraft.client.model.animal.equine.BabyHorseModel.createBabyMesh(CubeDeformation.NONE), 64, 64);
+        MeshDefinition mesh = net.minecraft.client.model.animal.equine.BabyHorseModel.createBabyMesh(CubeDeformation.NONE);
+        PartDefinition root = mesh.getRoot();
+
+        PartDefinition rightwing = root.addOrReplaceChild("rwing", CubeListBuilder.create().texOffs(64, 0).addBox(-10.0F, -0.5F, -0.5F, 10, 1, 1), PartPose.offset(-3.5F, 9.0F, -3.0F));
+        PartDefinition leftwing = root.addOrReplaceChild("lwing", CubeListBuilder.create().texOffs(64, 0).addBox(0.0F, -0.5F, -0.5F, 10, 1, 1), PartPose.offset(3.5F, 9.0F, -3.0F));
+        leftwing.addOrReplaceChild("llarge", CubeListBuilder.create().texOffs(64, 4).addBox(0.0F, -0.5F, 0.5F, 10, 1, 7), PartPose.ZERO);
+        rightwing.addOrReplaceChild("rlarge", CubeListBuilder.create().texOffs(64, 4).addBox(0.0F, -0.5F, 0.5F, 10, 1, 7), PartPose.offset(-10.0F, 0.0F, 0.0F));
+        leftwing.addOrReplaceChild("leftend", CubeListBuilder.create().texOffs(64, 14).addBox(0.0F, -0.5F, 0.5F, 8, 1, 7), PartPose.offset(10.0F, 0.0F, 0.0F));
+        rightwing.addOrReplaceChild("rightend", CubeListBuilder.create().texOffs(64, 14).addBox(-8.0F, -0.5F, 0.5F, 8, 1, 7), PartPose.offset(-10.0F, 0.0F, 0.0F));
+
+        return LayerDefinition.create(mesh, 128, 128);
     }
 
     @Override
@@ -87,19 +98,9 @@ public class PegasusModel extends HorseModel {
         this.isBaby = state.isBaby;
         super.setupAnim(state);
 
-        // the baby layer has no wing parts
         if (this.wingRbone == null) {
             return;
         }
-
-        // scale the wings down on babies (the baby mesh is used for them)
-        float wingScale = state.isBaby ? 0.6F : 1.0F;
-        this.wingRbone.xScale = wingScale;
-        this.wingRbone.yScale = wingScale;
-        this.wingRbone.zScale = wingScale;
-        this.wingLbone.xScale = wingScale;
-        this.wingLbone.yScale = wingScale;
-        this.wingLbone.zScale = wingScale;
 
         boolean stationaryFlying = false;
         boolean elytraFly = false;
