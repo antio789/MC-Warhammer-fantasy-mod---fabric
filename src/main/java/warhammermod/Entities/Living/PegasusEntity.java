@@ -6,6 +6,8 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -13,7 +15,9 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.animal.equine.Horse;
 import net.minecraft.world.entity.animal.equine.Variant;
 import net.minecraft.world.entity.animal.equine.Markings;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import warhammermod.utils.Registry.Entityinit;
 
@@ -90,113 +94,187 @@ public class PegasusEntity extends Horse {
 
     /**
      * flight
+     * Ridden movement is client-authoritative in 26.2 (the server defers to the
+     * rider's client), so flight physics run on the client where the keys are read.
+     * flyMode: 0 = ground, 1 = hover, 2 = glide.
      */
-    private int jumpcounter;
-    private boolean lastpressjump;
-    private int Timer;
-    private boolean iselytrafly = false;
-    private boolean isstationaryflying = false;
+    private static final int MODE_GROUND = 0;
+    private static final int MODE_HOVER = 1;
+    private static final int MODE_GLIDE = 2;
+
+    private static final double HOVER_UP_SPEED = 0.35;
+    private static final double HOVER_DOWN_SPEED = 0.35;
+    private static final double HOVER_RESPONSE = 0.2;
+    private static final float HOVER_SPEED_MULT = 3.0F;
+    private static final double AIR_DRAG = 0.91;
+    private static final double GLIDE_DOWN_SPEED = 0.6;
+    private static final double TAKEOFF_IMPULSE = 0.4;
+
+    private int flyMode = MODE_GROUND;
+    private int flyTime = 0;
+    private int jumpTriggerTime = 0;
+    private boolean lastJumpHeld = false;
+    private boolean ascendHeld = false;
+    private boolean descendHeld = false;
+    private int flapTimer = 0;
 
     public boolean isIselytrafly() {
-        return iselytrafly;
+        return this.flyMode == MODE_GLIDE && this.isVehicle();
     }
 
     public boolean isIsstationaryflying() {
-        return isstationaryflying;
-    }
-
-    private void changeflymode() {
-        if (iselytrafly == isstationaryflying) {
-            isstationaryflying = true;
-            iselytrafly = false;
-        } else {
-            iselytrafly = !iselytrafly;
-            isstationaryflying = !isstationaryflying;
-        }
-    }
-
-    private void setFlyFalse() {
-        iselytrafly = false;
-        isstationaryflying = false;
-    }
-
-    public boolean isgrounded() {
-        return this.onGround();
+        return this.flyMode == MODE_HOVER && this.isVehicle();
     }
 
     public boolean isFlying() {
-        return iselytrafly || isstationaryflying;
+        return this.flyMode != MODE_GROUND;
     }
 
-    @Override
-    public void travel(Vec3 travelVector) {
-        if (this.isAlive() && this.isVehicle() && this.getControllingPassenger() instanceof LivingEntity livingentity) {
-            if (!isFlying()) {
-                super.travel(travelVector);
-                return;
-            }
-
-            this.setYRot(livingentity.getYRot());
-            this.setXRot(livingentity.getXRot() * 0.5F);
-            this.setRot(this.getYRot(), this.getXRot());
-            this.yBodyRot = this.getYRot();
-            this.yHeadRot = this.yBodyRot;
-            float f = livingentity.xxa * 0.5F;
-            float f1 = livingentity.zza;
-
-            if (isstationaryflying || (iselytrafly && livingentity.getXRot() < 0)) {
-                if (Timer > 25) {
-                    this.playSound(SoundEvents.ENDER_DRAGON_FLAP, 0.65F, 3F);
-                    Timer = 0;
-                } else Timer++;
-            }
-            if (isgrounded()) {
-                setFlyFalse();
-            }
-
-            if (iselytrafly) {
-                elytramovement(livingentity, f, (float) travelVector.y, f1);
-            } else if (isstationaryflying) {
-                stationnarymovement(livingentity, f, (float) travelVector.y, f1);
-            }
+    private void cycleFlyMode() {
+        if (this.flyMode == MODE_GROUND) {
+            this.flyMode = MODE_HOVER;
+            Vec3 delta = this.getDeltaMovement();
+            this.setDeltaMovement(delta.x, Math.max(delta.y, TAKEOFF_IMPULSE), delta.z);
+        } else if (this.flyMode == MODE_HOVER) {
+            this.flyMode = MODE_GLIDE;
         } else {
-            setFlyFalse();
-            super.travel(travelVector);
+            this.flyMode = MODE_HOVER;
         }
-    }
-
-    private void elytramovement(LivingEntity entity, float strafe, float up, float forward) {
-        Vec3 viewVector = entity.getViewVector(1.0F);
-        double motionY = -viewVector.y + up * 0.6;
-        this.moveRelative(this.getSpeed(), new Vec3(strafe, up, forward));
-        this.setDeltaMovement(this.getDeltaMovement().multiply(1, 0.9, 1).add(0, motionY * 0.4, 0));
-        this.move(MoverType.SELF, this.getDeltaMovement());
-    }
-
-    private void stationnarymovement(LivingEntity entity, float strafe, float up, float forward) {
-        this.moveRelative(this.getSpeed(), new Vec3(strafe, up, forward));
-        Vec3 delta = this.getDeltaMovement();
-        this.setDeltaMovement(delta.x * 0.85, delta.y * 0.6 + up * 0.2, delta.z * 0.85);
-        this.move(MoverType.SELF, this.getDeltaMovement());
     }
 
     @Override
-    public void tickRidden(net.minecraft.world.entity.player.Player player, Vec3 travelVector) {
-        super.tickRidden(player, travelVector);
-        if (this.level().isClientSide() && this.isVehicle() && player instanceof net.minecraft.client.player.LocalPlayer localplayer) {
-            boolean isjumping = localplayer.input.keyPresses.jump();
-            if (isjumping) {
-                if (jumpcounter == 0 && !lastpressjump) {
-                    jumpcounter = 10;
-                } else if (!lastpressjump) {
-                    changeflymode();
-                    jumpcounter = 0;
+    public void tick() {
+        super.tick();
+        if (!this.isVehicle()) {
+            this.flyMode = MODE_GROUND;
+            this.flyTime = 0;
+        }
+    }
+
+    @Override
+    protected void tickRidden(Player controller, Vec3 riddenInput) {
+        super.tickRidden(controller, riddenInput);
+        if (this.level().isClientSide() && controller instanceof net.minecraft.client.player.LocalPlayer local) {
+            boolean jumpHeld = local.input.keyPresses.jump();
+            if (jumpHeld && !this.lastJumpHeld) {
+                if (this.jumpTriggerTime > 0) {
+                    this.cycleFlyMode();
+                    this.jumpTriggerTime = 0;
+                } else {
+                    this.jumpTriggerTime = 7;
                 }
-                lastpressjump = true;
-            } else lastpressjump = false;
-            if (jumpcounter > 0) {
-                jumpcounter--;
+            }
+            this.lastJumpHeld = jumpHeld;
+            if (this.jumpTriggerTime > 0) {
+                this.jumpTriggerTime--;
+            }
+            this.ascendHeld = jumpHeld;
+            this.descendHeld = warhammermod.Client.Clientside.pegasus_down != null
+                    && warhammermod.Client.Clientside.pegasus_down.isDown();
+            if (this.isFlying()) {
+                this.flyTime++;
+                this.playerJumpPendingScale = 0.0F;
+                if (this.flyTime > 5 && this.onGround()) {
+                    this.flyMode = MODE_GROUND;
+                    this.flyTime = 0;
+                }
+            } else {
+                this.flyTime = 0;
             }
         }
+    }
+
+    @Override
+    public void onPlayerJump(int jumpAmount) {
+        if (this.isFlying()) {
+            return;
+        }
+        super.onPlayerJump(jumpAmount);
+    }
+
+    @Override
+    protected Vec2 getRiddenRotation(LivingEntity controller) {
+        if (this.isFlying()) {
+            return new Vec2(controller.getXRot(), controller.getYRot());
+        }
+        return super.getRiddenRotation(controller);
+    }
+
+    @Override
+    public void travel(Vec3 input) {
+        boolean riddenByPlayer = this.isVehicle() && this.getControllingPassenger() instanceof Player;
+        if (this.isAlive() && riddenByPlayer && this.isFlying() && this.level().isClientSide()) {
+            if (this.flyMode == MODE_HOVER) {
+                this.travelHover(input);
+            } else {
+                this.travelGlide();
+            }
+            this.playFlapSound();
+            return;
+        }
+        if (!riddenByPlayer) {
+            this.flyMode = MODE_GROUND;
+        }
+        super.travel(input);
+    }
+
+    private void playFlapSound() {
+        if (this.flapTimer > 25) {
+            this.playSound(SoundEvents.ENDER_DRAGON_FLAP, 0.65F, 3.0F);
+            this.flapTimer = 0;
+        } else {
+            this.flapTimer++;
+        }
+    }
+
+    private void travelHover(Vec3 input) {
+        this.moveRelative(this.getFlyingSpeed() * HOVER_SPEED_MULT, new Vec3(input.x, 0.0, input.z));
+        Vec3 delta = this.getDeltaMovement();
+        double targetY = this.ascendHeld ? HOVER_UP_SPEED : this.descendHeld ? -HOVER_DOWN_SPEED : 0.0;
+        double newY = delta.y + (targetY - delta.y) * HOVER_RESPONSE;
+        this.setDeltaMovement(delta.x * AIR_DRAG, newY, delta.z * AIR_DRAG);
+        this.move(MoverType.SELF, this.getDeltaMovement());
+    }
+
+    private void travelGlide() {
+        Vec3 movement = this.updateGlideMovement(this.getDeltaMovement());
+        if (this.descendHeld) {
+            movement = movement.add(0.0, (-GLIDE_DOWN_SPEED - movement.y) * 0.3, 0.0);
+        }
+        this.setDeltaMovement(movement);
+        this.move(MoverType.SELF, movement);
+    }
+
+    private Vec3 updateGlideMovement(Vec3 movement) {
+        Vec3 lookAngle = this.getLookAngle();
+        float leanAngle = this.getXRot() * (float) (Math.PI / 180.0);
+        double lookHorLength = Math.sqrt(lookAngle.x * lookAngle.x + lookAngle.z * lookAngle.z);
+        double moveHorLength = movement.horizontalDistance();
+        double gravity = this.getEffectiveGravity();
+        double liftForce = Mth.square(Math.cos(leanAngle));
+        movement = movement.add(0.0, gravity * (-1.0 + liftForce * 0.75), 0.0);
+        if (movement.y < 0.0 && lookHorLength > 0.0) {
+            double convert = movement.y * -0.1 * liftForce;
+            movement = movement.add(lookAngle.x * convert / lookHorLength, convert, lookAngle.z * convert / lookHorLength);
+        }
+        if (leanAngle < 0.0F && lookHorLength > 0.0) {
+            double convert = moveHorLength * -Mth.sin(leanAngle) * 0.04;
+            movement = movement.add(-lookAngle.x * convert / lookHorLength, convert * 3.2, -lookAngle.z * convert / lookHorLength);
+        }
+        if (lookHorLength > 0.0) {
+            movement = movement.add(
+                    (lookAngle.x / lookHorLength * moveHorLength - movement.x) * 0.1,
+                    0.0,
+                    (lookAngle.z / lookHorLength * moveHorLength - movement.z) * 0.1);
+        }
+        return movement.multiply(0.99F, 0.98F, 0.99F);
+    }
+
+    @Override
+    public boolean causeFallDamage(double fallDistance, float damageModifier, DamageSource damageSource) {
+        if (this.isVehicle()) {
+            return false;
+        }
+        return super.causeFallDamage(fallDistance, damageModifier, damageSource);
     }
 }
