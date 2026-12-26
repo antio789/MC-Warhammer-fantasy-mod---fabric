@@ -274,12 +274,21 @@ public class PegasusEntity extends Horse {
     }
 
     private void travelGlide() {
+        double lastSpeed = this.getDeltaMovement().horizontalDistance();
         Vec3 movement = this.updateGlideMovement(this.getDeltaMovement());
         if (this.descendHeld) {
             movement = movement.add(0.0, (-GLIDE_DOWN_SPEED - movement.y) * 0.3, 0.0);
         }
         this.setDeltaMovement(movement);
         this.move(MoverType.SELF, movement);
+        if (this.horizontalCollision) {
+            double newSpeed = this.getDeltaMovement().horizontalDistance();
+            float dmg = (float) ((lastSpeed - newSpeed) * 10.0 - 3.0);
+            if (dmg > 0.0F) {
+                net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
+                        new warhammermod.network.PegasusCrashPayload(dmg));
+            }
+        }
     }
 
     private Vec3 updateGlideMovement(Vec3 movement) {
