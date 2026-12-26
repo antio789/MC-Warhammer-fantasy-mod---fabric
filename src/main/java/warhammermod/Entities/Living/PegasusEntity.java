@@ -116,7 +116,7 @@ public class PegasusEntity extends Horse {
     private static final double GLIDE_LEVEL_ANGLE = 0.35;
     private static final double GLIDE_CRUISE_SPEED = 0.8;
     private static final double GLIDE_LEVEL_THRUST = 0.05;
-    private static final double GLIDE_TO_HOVER_SPEED = 0.1;
+    private static final double GLIDE_TO_HOVER_SPEED = 0.25;
     private static final int GLIDE_HOVER_GRACE = 10;
     private static final int MODE_SWITCH_COOLDOWN = 30;
     private static final double NOT_RIDDEN_FALL_MULT = 0.6;
@@ -263,9 +263,16 @@ public class PegasusEntity extends Horse {
         }
     }
 
+    private double getJumpScale() {
+        return Mth.clamp(this.getAttributeValue(Attributes.JUMP_STRENGTH) / 0.7, 0.5, 1.5);
+    }
+
+    private double getSpeedScale() {
+        return Mth.clamp(this.getSpeed() / 0.225, 0.5, 1.5);
+    }
+
     private double getHoverAscendSpeed() {
-        double jumpStrength = this.getAttributeValue(Attributes.JUMP_STRENGTH);
-        return HOVER_UP_SPEED * Mth.clamp(jumpStrength / 0.7, 0.5, 1.5);
+        return HOVER_UP_SPEED * this.getJumpScale();
     }
 
     private void travelHover(Vec3 input) {
@@ -322,7 +329,7 @@ public class PegasusEntity extends Horse {
             double convert = moveHorLength * -Mth.sin(leanAngle) * 0.04;
             movement = movement.add(-lookAngle.x * convert / lookHorLength, convert * 3.2, -lookAngle.z * convert / lookHorLength);
             if (movement.y < -0.05) {
-                movement = movement.add(0.0, GLIDE_WING_PUSH, 0.0);
+                movement = movement.add(0.0, GLIDE_WING_PUSH * this.getJumpScale(), 0.0);
             }
         }
         if (lookHorLength > 0.0) {
@@ -332,7 +339,7 @@ public class PegasusEntity extends Horse {
                     (lookAngle.z / lookHorLength * moveHorLength - movement.z) * 0.1);
         }
         if (lookHorLength > 0.0 && Math.abs(leanAngle) < GLIDE_LEVEL_ANGLE) {
-            double deficit = GLIDE_CRUISE_SPEED - movement.horizontalDistance();
+            double deficit = GLIDE_CRUISE_SPEED * this.getSpeedScale() - movement.horizontalDistance();
             if (deficit > 0.0) {
                 double thrust = deficit * GLIDE_LEVEL_THRUST;
                 movement = movement.add(lookAngle.x / lookHorLength * thrust, 0.0, lookAngle.z / lookHorLength * thrust);
