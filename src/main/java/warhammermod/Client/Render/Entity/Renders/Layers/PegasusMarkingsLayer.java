@@ -23,14 +23,20 @@ import warhammermod.Client.Render.Entity.Renders.PegasusRenderer;
 public class PegasusMarkingsLayer extends RenderLayer<PegasusRenderer.PegasusRenderState, PegasusModel> {
 
     private static final Identifier INVISIBLE_TEXTURE = Identifier.withDefaultNamespace("invisible");
-    private static final Map<Markings, Identifier> LOCATION_BY_MARKINGS = new EnumMap<>(Markings.class);
+    private static final Map<Markings, MarkingTextures> LOCATION_BY_MARKINGS = new EnumMap<>(Markings.class);
+
+    private record MarkingTextures(Identifier adult, Identifier baby) {}
+
+    private static Identifier marking(String file) {
+        return Identifier.withDefaultNamespace("textures/entity/horse/" + file);
+    }
 
     static {
-        LOCATION_BY_MARKINGS.put(Markings.NONE, INVISIBLE_TEXTURE);
-        LOCATION_BY_MARKINGS.put(Markings.WHITE, Identifier.withDefaultNamespace("textures/entity/horse/horse_markings_white.png"));
-        LOCATION_BY_MARKINGS.put(Markings.WHITE_FIELD, Identifier.withDefaultNamespace("textures/entity/horse/horse_markings_whitefield.png"));
-        LOCATION_BY_MARKINGS.put(Markings.WHITE_DOTS, Identifier.withDefaultNamespace("textures/entity/horse/horse_markings_whitedots.png"));
-        LOCATION_BY_MARKINGS.put(Markings.BLACK_DOTS, Identifier.withDefaultNamespace("textures/entity/horse/horse_markings_blackdots.png"));
+        LOCATION_BY_MARKINGS.put(Markings.NONE, new MarkingTextures(INVISIBLE_TEXTURE, INVISIBLE_TEXTURE));
+        LOCATION_BY_MARKINGS.put(Markings.WHITE, new MarkingTextures(marking("horse_markings_white.png"), marking("horse_markings_white_baby.png")));
+        LOCATION_BY_MARKINGS.put(Markings.WHITE_FIELD, new MarkingTextures(marking("horse_markings_whitefield.png"), marking("horse_markings_whitefield_baby.png")));
+        LOCATION_BY_MARKINGS.put(Markings.WHITE_DOTS, new MarkingTextures(marking("horse_markings_whitedots.png"), marking("horse_markings_whitedots_baby.png")));
+        LOCATION_BY_MARKINGS.put(Markings.BLACK_DOTS, new MarkingTextures(marking("horse_markings_blackdots.png"), marking("horse_markings_blackdots_baby.png")));
     }
 
     public PegasusMarkingsLayer(RenderLayerParent<PegasusRenderer.PegasusRenderState, PegasusModel> parent) {
@@ -40,7 +46,8 @@ public class PegasusMarkingsLayer extends RenderLayer<PegasusRenderer.PegasusRen
     @Override
     public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords,
                        PegasusRenderer.PegasusRenderState state, float yRot, float xRot) {
-        Identifier texture = LOCATION_BY_MARKINGS.get(state.markings);
+        MarkingTextures textures = LOCATION_BY_MARKINGS.get(state.markings);
+        Identifier texture = state.isBaby ? textures.baby() : textures.adult();
         if (texture != INVISIBLE_TEXTURE && !state.isInvisible) {
             submitNodeCollector.order(1).submitModel(this.getParentModel(), state, poseStack,
                     RenderTypes.entityTranslucent(texture), lightCoords,

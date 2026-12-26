@@ -7,7 +7,9 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
@@ -23,7 +25,6 @@ import warhammermod.utils.Registry.Entityinit;
 
 public class PegasusEntity extends Horse {
 
-    private static final EntityDataAccessor<Boolean> MixBlood = SynchedEntityData.defineId(PegasusEntity.class, EntityDataSerializers.BOOLEAN);
     public static final EntityDataAccessor<Integer> Texture_parameter = SynchedEntityData.defineId(PegasusEntity.class, EntityDataSerializers.INT);
 
     public PegasusEntity(EntityType<? extends Horse> type, Level level) {
@@ -33,7 +34,6 @@ public class PegasusEntity extends Horse {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(MixBlood, false);
         builder.define(Texture_parameter, 0);
     }
 
@@ -41,14 +41,12 @@ public class PegasusEntity extends Horse {
     public void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput out) {
         super.addAdditionalSaveData(out);
         out.putInt("ModVariant", this.getTypeVariant());
-        out.putBoolean("mixblood", this.ismixblood());
     }
 
     @Override
     public void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput in) {
         super.readAdditionalSaveData(in);
         this.setTypeVariant(in.getIntOr("ModVariant", 0));
-        this.setMixedblood(in.getBooleanOr("mixblood", false));
     }
 
     private void setTypeVariant(int variant) {
@@ -73,23 +71,22 @@ public class PegasusEntity extends Horse {
         return Markings.byId((this.getTypeVariant() & 0xFF00) >> 8);
     }
 
-    public void setMixedblood(boolean mixblood) {
-        this.entityData.set(MixBlood, mixblood);
-    }
-
-    public boolean ismixblood() {
-        return this.entityData.get(MixBlood);
-    }
-
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob partner) {
-        if (partner instanceof PegasusEntity) {
-            PegasusEntity pegasus = Entityinit.Pegasus.create(level, net.minecraft.world.entity.EntitySpawnReason.BREEDING);
-            pegasus.setVariantAndMarkings(Variant.WHITE, Markings.NONE);
-            this.setOffspringAttributes(partner, pegasus);
-            return pegasus;
+        if (!(partner instanceof Horse otherParent)) {
+            return super.getBreedOffspring(level, partner);
         }
-        return super.getBreedOffspring(level, partner);
+        PegasusEntity baby = Entityinit.Pegasus.create(level, EntitySpawnReason.BREEDING);
+        if (baby == null) {
+            return null;
+        }
+        int j = this.random.nextInt(9);
+        Variant variant = j < 4 ? this.getVariant() : j < 8 ? otherParent.getVariant() : Util.getRandom(Variant.values(), this.random);
+        int k = this.random.nextInt(5);
+        Markings markings = k < 2 ? this.getMarkings() : k < 4 ? otherParent.getMarkings() : Util.getRandom(Markings.values(), this.random);
+        baby.setVariantAndMarkings(variant, markings);
+        this.setOffspringAttributes(partner, baby);
+        return baby;
     }
 
     /**

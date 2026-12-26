@@ -1,5 +1,7 @@
 package warhammermod.Client.Render.Entity.Renders;
 
+import java.util.EnumMap;
+import java.util.Map;
 import net.minecraft.client.model.animal.equine.EquineSaddleModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.AbstractHorseRenderer;
@@ -9,6 +11,7 @@ import warhammermod.Client.Render.Entity.Renders.Layers.PegasusMarkingsLayer;
 import net.minecraft.client.renderer.entity.state.HorseRenderState;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.animal.equine.Variant;
 import warhammermod.Client.Clientside;
 import warhammermod.Client.Render.Entity.Renders.Models.PegasusModel;
 import warhammermod.Entities.Living.PegasusEntity;
@@ -16,13 +19,12 @@ import warhammermod.Entities.Living.PegasusEntity;
 /**
  * 26.2 port of the 1.21.3 PegasusRenderer: uses the custom winged PegasusModel
  * (registered as Clientside.Pegasus) instead of the vanilla horse model, keeps
- * the vanilla markings + body-armor + saddle layers, and adds the 1.21.3
- * mixblood texture switch (pegasus.png vs the per-variant pegasus_<color>.png).
+ * the vanilla markings + body-armor + saddle layers, and picks the coat texture
+ * from the entity variant (adult/baby), mirroring the vanilla HorseRenderer.
  */
 public class PegasusRenderer extends AbstractHorseRenderer<PegasusEntity, PegasusRenderer.PegasusRenderState, PegasusModel> {
 
     public static class PegasusRenderState extends HorseRenderState {
-        public boolean mixblood;
         public boolean stationaryFlying;
         public boolean elytraFly;
         public double velocityY;
@@ -30,15 +32,29 @@ public class PegasusRenderer extends AbstractHorseRenderer<PegasusEntity, Pegasu
         public float pitch;
     }
 
-    private static final Identifier PEGASUS_TEXTURE = Identifier.fromNamespaceAndPath("warhammermod", "textures/entity/pegasus.png");
-    private static final Identifier PEGASUS_BABY_TEXTURE = Identifier.fromNamespaceAndPath("warhammermod", "textures/entity/pegasus/pegasus_baby.png");
-    private static final Identifier PEGASUS_WHITE = Identifier.fromNamespaceAndPath("warhammermod", "textures/entity/pegasus/pegasus_white.png");
-    private static final Identifier PEGASUS_BLACK = Identifier.fromNamespaceAndPath("warhammermod", "textures/entity/pegasus/pegasus_black.png");
-    private static final Identifier PEGASUS_BROWN = Identifier.fromNamespaceAndPath("warhammermod", "textures/entity/pegasus/pegasus_brown.png");
-    private static final Identifier PEGASUS_CHESTNUT = Identifier.fromNamespaceAndPath("warhammermod", "textures/entity/pegasus/pegasus_chestnut.png");
-    private static final Identifier PEGASUS_CREAMY = Identifier.fromNamespaceAndPath("warhammermod", "textures/entity/pegasus/pegasus_creamy.png");
-    private static final Identifier PEGASUS_GRAY = Identifier.fromNamespaceAndPath("warhammermod", "textures/entity/pegasus/pegasus_gray.png");
-    private static final Identifier PEGASUS_DARK_BROWN = Identifier.fromNamespaceAndPath("warhammermod", "textures/entity/pegasus/pegasus_darkbrown.png");
+    private static Identifier tex(String file) {
+        return Identifier.fromNamespaceAndPath("warhammermod", "textures/entity/pegasus/" + file);
+    }
+
+    private static final Map<Variant, Identifier> ADULT_TEXTURE = new EnumMap<>(Variant.class);
+    private static final Map<Variant, Identifier> BABY_TEXTURE = new EnumMap<>(Variant.class);
+
+    static {
+        ADULT_TEXTURE.put(Variant.WHITE, Identifier.fromNamespaceAndPath("warhammermod", "textures/entity/pegasus.png"));
+        ADULT_TEXTURE.put(Variant.CREAMY, tex("pegasus_creamy.png"));
+        ADULT_TEXTURE.put(Variant.CHESTNUT, tex("pegasus_chestnut.png"));
+        ADULT_TEXTURE.put(Variant.BROWN, tex("pegasus_brown.png"));
+        ADULT_TEXTURE.put(Variant.BLACK, tex("pegasus_black.png"));
+        ADULT_TEXTURE.put(Variant.GRAY, tex("pegasus_gray.png"));
+        ADULT_TEXTURE.put(Variant.DARK_BROWN, tex("pegasus_darkbrown.png"));
+        BABY_TEXTURE.put(Variant.WHITE, tex("pegasus_baby.png"));
+        BABY_TEXTURE.put(Variant.CREAMY, tex("pegasus_baby_creamy.png"));
+        BABY_TEXTURE.put(Variant.CHESTNUT, tex("pegasus_baby_chestnut.png"));
+        BABY_TEXTURE.put(Variant.BROWN, tex("pegasus_baby_brown.png"));
+        BABY_TEXTURE.put(Variant.BLACK, tex("pegasus_baby_black.png"));
+        BABY_TEXTURE.put(Variant.GRAY, tex("pegasus_baby_gray.png"));
+        BABY_TEXTURE.put(Variant.DARK_BROWN, tex("pegasus_baby_darkbrown.png"));
+    }
 
     public PegasusRenderer(EntityRendererProvider.Context context) {
         // 26.2 AgeableMobRenderer swaps to babyModel when state.isBaby: pass the real
@@ -72,7 +88,6 @@ public class PegasusRenderer extends AbstractHorseRenderer<PegasusEntity, Pegasu
         super.extractRenderState(entity, state, partialTick);
         state.variant = entity.getVariant();
         state.markings = entity.getMarkings();
-        state.mixblood = entity.ismixblood();
         // wing animation inputs for PegasusModel.setupAnim
         state.stationaryFlying = entity.isIsstationaryflying();
         state.elytraFly = entity.isIselytrafly();
@@ -83,21 +98,6 @@ public class PegasusRenderer extends AbstractHorseRenderer<PegasusEntity, Pegasu
 
     @Override
     public Identifier getTextureLocation(PegasusRenderState state) {
-        // the baby model uses the 64x64 baby sheet (vanilla baby-horse UV layout)
-        if (state.isBaby) {
-            return PEGASUS_BABY_TEXTURE;
-        }
-        if (state.mixblood) {
-            return switch (state.variant) {
-                case BLACK -> PEGASUS_BLACK;
-                case BROWN -> PEGASUS_BROWN;
-                case CHESTNUT -> PEGASUS_CHESTNUT;
-                case CREAMY -> PEGASUS_CREAMY;
-                case GRAY -> PEGASUS_GRAY;
-                case DARK_BROWN -> PEGASUS_DARK_BROWN;
-                default -> PEGASUS_WHITE;
-            };
-        }
-        return PEGASUS_TEXTURE;
+        return state.isBaby ? BABY_TEXTURE.get(state.variant) : ADULT_TEXTURE.get(state.variant);
     }
 }
