@@ -117,6 +117,7 @@ public class PegasusEntity extends Horse {
     private static final double GLIDE_LEVEL_THRUST = 0.05;
     private static final double GLIDE_TO_HOVER_SPEED = 0.1;
     private static final int GLIDE_HOVER_GRACE = 10;
+    private static final double NOT_RIDDEN_FALL_MULT = 0.6;
 
     private int flyMode = MODE_GROUND;
     private int flyTime = 0;
@@ -231,6 +232,9 @@ public class PegasusEntity extends Horse {
             }
             this.playFlapSound();
             return;
+        }
+        if (!this.isVehicle() && !this.onGround() && this.getDeltaMovement().y < 0.0) {
+            this.setDeltaMovement(this.getDeltaMovement().multiply(1.0, NOT_RIDDEN_FALL_MULT, 1.0));
         }
         if (!riddenByPlayer) {
             this.flyMode = MODE_GROUND;
