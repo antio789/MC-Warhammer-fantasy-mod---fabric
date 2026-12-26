@@ -17,10 +17,11 @@ import warhammermod.Client.Render.Entity.Renders.PegasusRenderer;
  * 26.2 port of the 1.21.3 Pegasusmodel: vanilla horse body mesh plus the two
  * wings (rwing/lwing with large/end segments), 128x128 texture sheet.
  * The wing flap animation from 1.21.3's animateModel is applied in setupAnim
- * (26.2 calls setupAnim -> resetPose right before rendering, so the accumulators
- * live on the model and the pose is set after super.setupAnim).
+ * after super.setupAnim().
  */
 public class PegasusModel extends HorseModel {
+
+    private static final float WING_FLAP_SPEED = (float) (Math.PI * 2.0 / 30.0);
 
     public final ModelPart wingRbone;
     public final ModelPart wingLbone;
@@ -29,10 +30,6 @@ public class PegasusModel extends HorseModel {
     public final ModelPart wingRend;
     public final ModelPart wingLend;
 
-    private float wingAngle = 0.2F;
-    private float wingDirection = 0.08F;
-    private float wingAngleElytra = 0.1F;
-    private float prevAgeInTicks;
     private boolean isBaby;
 
     public PegasusModel(ModelPart root) {
@@ -132,20 +129,14 @@ public class PegasusModel extends HorseModel {
             fallingFast = ps.velocityY < -0.745 && !ps.hasPassengers;
             pitch = ps.pitch;
         }
-        float dt = Math.abs(state.ageInTicks - this.prevAgeInTicks);
-        this.prevAgeInTicks = state.ageInTicks;
+        float flap = Mth.sin(state.ageInTicks * WING_FLAP_SPEED);
 
         if (stationaryFlying) {
-            if (this.wingAngle > 0.6F) {
-                this.wingDirection = -Math.abs(this.wingDirection);
-            } else if (this.wingAngle < -0.6F) {
-                this.wingDirection = Math.abs(this.wingDirection);
-            }
-            this.wingLbone.zRot = this.wingAngle;
-            this.wingLend.zRot = this.wingAngle / 2.1F;
-            this.wingRbone.zRot = -this.wingAngle;
-            this.wingRend.zRot = -this.wingAngle / 2.1F;
-            this.wingAngle += this.wingDirection * dt;
+            float wingAngle = flap * 0.6F;
+            this.wingLbone.zRot = wingAngle;
+            this.wingLend.zRot = wingAngle / 2.1F;
+            this.wingRbone.zRot = -wingAngle;
+            this.wingRend.zRot = -wingAngle / 2.1F;
             this.wingRbone.xRot = 0.0F;
             this.wingRbone.yRot = 0.0F;
             this.wingLbone.xRot = 0.0F;
@@ -155,15 +146,11 @@ public class PegasusModel extends HorseModel {
             this.wingRend.xRot = 0.0F;
             this.wingLend.xRot = 0.0F;
         } else if (elytraFly) {
-            if (pitch > 0) {
-                this.wingAngleElytra = 0.1F;
-            } else if (Math.abs(this.wingAngleElytra) > 0.2F) {
-                this.wingDirection *= -1.0F;
-            }
-            this.wingLbone.zRot = -this.wingAngleElytra;
-            this.wingLend.zRot = this.wingAngleElytra;
-            this.wingRbone.zRot = this.wingAngleElytra;
-            this.wingRend.zRot = -this.wingAngleElytra;
+            float wingAngleElytra = pitch > 0.0F ? 0.1F : flap * 0.2F;
+            this.wingLbone.zRot = -wingAngleElytra;
+            this.wingLend.zRot = wingAngleElytra;
+            this.wingRbone.zRot = wingAngleElytra;
+            this.wingRend.zRot = -wingAngleElytra;
             this.wingLbone.yRot = -0.15F;
             this.wingRbone.yRot = 0.15F;
             this.wingLend.yRot = 0.0F;
@@ -172,7 +159,6 @@ public class PegasusModel extends HorseModel {
             this.wingLend.xRot = 0.0F;
             this.wingRbone.xRot = 0.0F;
             this.wingLbone.xRot = 0.0F;
-            this.wingAngleElytra += this.wingDirection * 0.2F;
         } else if (fallingFast) {
             // diving without a rider: wings swept back
             this.wingLbone.zRot = -0.1F;
@@ -199,6 +185,8 @@ public class PegasusModel extends HorseModel {
             this.wingRend.yRot = 0.82F;
             this.wingRend.xRot = -0.06F;
             this.wingLend.xRot = -0.06F;
+            this.wingLend.zRot = 0.0F;
+            this.wingRend.zRot = 0.0F;
         }
     }
 }
