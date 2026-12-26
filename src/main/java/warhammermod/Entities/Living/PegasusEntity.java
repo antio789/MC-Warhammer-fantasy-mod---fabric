@@ -265,7 +265,7 @@ public class PegasusEntity extends Horse {
     }
 
     private double getSpeedScale() {
-        return Mth.clamp(this.getSpeed() / 0.225, 0.5, 1.5);
+        return Mth.clamp(this.getAttributeValue(Attributes.MOVEMENT_SPEED) / 0.225, 0.5, 1.5);
     }
 
     private double getHoverAscendSpeed() {
@@ -273,7 +273,8 @@ public class PegasusEntity extends Horse {
     }
 
     private void travelHover(Vec3 input) {
-        this.moveRelative(this.getFlyingSpeed() * HOVER_SPEED_MULT, new Vec3(input.x, 0.0, input.z));
+        float hoverSpeed = (float) (this.getAttributeValue(Attributes.MOVEMENT_SPEED) * 0.1F * HOVER_SPEED_MULT);
+        this.moveRelative(hoverSpeed, new Vec3(input.x, 0.0, input.z));
         Vec3 delta = this.getDeltaMovement();
         double targetY;
         if (this.ascendHeld) {
