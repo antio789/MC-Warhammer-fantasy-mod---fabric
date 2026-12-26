@@ -102,7 +102,7 @@ public class PegasusEntity extends Horse {
     private static final int MODE_HOVER = 1;
     private static final int MODE_GLIDE = 2;
 
-    private static final double HOVER_UP_SPEED = 0.35;
+    private static final double HOVER_UP_SPEED = 0.2625;
     private static final double HOVER_DOWN_SPEED = 0.35;
     private static final double HOVER_RESPONSE = 0.2;
     private static final float HOVER_SPEED_MULT = 3.0F;
@@ -113,6 +113,11 @@ public class PegasusEntity extends Horse {
     private static final double HOVER_BOB_PERIOD = 30.0;
     private static final double GLIDE_WING_PUSH = 0.2;
     private static final double GLIDE_DESCENT_SLOW = 0.7;
+    private static final double GLIDE_LEVEL_ANGLE = 0.35;
+    private static final double GLIDE_CRUISE_SPEED = 0.8;
+    private static final double GLIDE_LEVEL_THRUST = 0.05;
+    private static final double GLIDE_TO_HOVER_SPEED = 0.1;
+    private static final int GLIDE_HOVER_GRACE = 10;
 
     private int flyMode = MODE_GROUND;
     private int flyTime = 0;
@@ -121,6 +126,7 @@ public class PegasusEntity extends Horse {
     private boolean ascendHeld = false;
     private boolean descendHeld = false;
     private int flapTimer = 0;
+    private int glideTime = 0;
 
     public boolean isIselytrafly() {
         return this.flyMode == MODE_GLIDE && this.isVehicle();
@@ -178,12 +184,23 @@ public class PegasusEntity extends Horse {
             if (this.isFlying()) {
                 this.flyTime++;
                 this.playerJumpPendingScale = 0.0F;
+                if (this.flyMode == MODE_GLIDE) {
+                    this.glideTime++;
+                    if (this.glideTime > GLIDE_HOVER_GRACE
+                            && this.getDeltaMovement().horizontalDistance() < GLIDE_TO_HOVER_SPEED) {
+                        this.flyMode = MODE_HOVER;
+                        this.glideTime = 0;
+                    }
+                } else {
+                    this.glideTime = 0;
+                }
                 if (this.flyTime > 5 && this.onGround()) {
                     this.flyMode = MODE_GROUND;
                     this.flyTime = 0;
                 }
             } else {
                 this.flyTime = 0;
+                this.glideTime = 0;
             }
         }
     }
@@ -285,6 +302,13 @@ public class PegasusEntity extends Horse {
                     0.0,
                     (lookAngle.z / lookHorLength * moveHorLength - movement.z) * 0.1);
         }
+        if (lookHorLength > 0.0 && Math.abs(leanAngle) < GLIDE_LEVEL_ANGLE) {
+            double deficit = GLIDE_CRUISE_SPEED - movement.horizontalDistance();
+            if (deficit > 0.0) {
+                double thrust = deficit * GLIDE_LEVEL_THRUST;
+                movement = movement.add(lookAngle.x / lookHorLength * thrust, 0.0, lookAngle.z / lookHorLength * thrust);
+            }
+        }
         return movement.multiply(0.99F, 0.98F, 0.99F);
     }
 
@@ -294,5 +318,10 @@ public class PegasusEntity extends Horse {
             return false;
         }
         return super.causeFallDamage(fallDistance, damageModifier, damageSource);
+    }
+
+    @Override
+    protected int calculateFallDamage(double fallDistance, float damageModifier) {
+        return 0;
     }
 }
