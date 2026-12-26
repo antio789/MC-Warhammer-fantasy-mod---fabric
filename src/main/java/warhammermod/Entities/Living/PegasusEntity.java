@@ -117,6 +117,7 @@ public class PegasusEntity extends Horse {
     private static final double GLIDE_LEVEL_THRUST = 0.05;
     private static final double GLIDE_TO_HOVER_SPEED = 0.1;
     private static final int GLIDE_HOVER_GRACE = 10;
+    private static final int MODE_SWITCH_COOLDOWN = 30;
     private static final double NOT_RIDDEN_FALL_MULT = 0.6;
 
     private int flyMode = MODE_GROUND;
@@ -127,6 +128,7 @@ public class PegasusEntity extends Horse {
     private boolean descendHeld = false;
     private int flapTimer = 0;
     private int glideTime = 0;
+    private int modeSwitchCooldown = 0;
 
     public boolean isIselytrafly() {
         return this.flyMode == MODE_GLIDE && this.isVehicle();
@@ -141,6 +143,7 @@ public class PegasusEntity extends Horse {
     }
 
     private void cycleFlyMode() {
+        this.modeSwitchCooldown = MODE_SWITCH_COOLDOWN;
         if (this.flyMode == MODE_GROUND) {
             this.flyMode = MODE_HOVER;
             Vec3 delta = this.getDeltaMovement();
@@ -178,6 +181,9 @@ public class PegasusEntity extends Horse {
             if (this.jumpTriggerTime > 0) {
                 this.jumpTriggerTime--;
             }
+            if (this.modeSwitchCooldown > 0) {
+                this.modeSwitchCooldown--;
+            }
             this.ascendHeld = jumpHeld;
             this.descendHeld = warhammermod.Client.Clientside.pegasus_down != null
                     && warhammermod.Client.Clientside.pegasus_down.isDown();
@@ -186,7 +192,7 @@ public class PegasusEntity extends Horse {
                 this.playerJumpPendingScale = 0.0F;
                 if (this.flyMode == MODE_GLIDE) {
                     this.glideTime++;
-                    if (this.glideTime > GLIDE_HOVER_GRACE
+                    if (this.modeSwitchCooldown == 0 && this.glideTime > GLIDE_HOVER_GRACE
                             && this.getDeltaMovement().horizontalDistance() < GLIDE_TO_HOVER_SPEED) {
                         this.flyMode = MODE_HOVER;
                         this.glideTime = 0;
