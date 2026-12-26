@@ -7,7 +7,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -310,18 +309,5 @@ public class PegasusEntity extends Horse {
             }
         }
         return movement.multiply(0.99F, 0.98F, 0.99F);
-    }
-
-    @Override
-    public boolean causeFallDamage(double fallDistance, float damageModifier, DamageSource damageSource) {
-        if (this.isVehicle()) {
-            return false;
-        }
-        return super.causeFallDamage(fallDistance, damageModifier, damageSource);
-    }
-
-    @Override
-    protected int calculateFallDamage(double fallDistance, float damageModifier) {
-        return 0;
     }
 }
