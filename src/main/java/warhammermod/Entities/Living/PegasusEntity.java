@@ -109,6 +109,10 @@ public class PegasusEntity extends Horse {
     private static final double AIR_DRAG = 0.91;
     private static final double GLIDE_DOWN_SPEED = 0.6;
     private static final double TAKEOFF_IMPULSE = 0.4;
+    private static final double HOVER_BOB_AMPLITUDE = 0.03;
+    private static final double HOVER_BOB_PERIOD = 30.0;
+    private static final double GLIDE_WING_PUSH = 0.2;
+    private static final double GLIDE_DESCENT_SLOW = 0.7;
 
     private int flyMode = MODE_GROUND;
     private int flyTime = 0;
@@ -230,7 +234,14 @@ public class PegasusEntity extends Horse {
     private void travelHover(Vec3 input) {
         this.moveRelative(this.getFlyingSpeed() * HOVER_SPEED_MULT, new Vec3(input.x, 0.0, input.z));
         Vec3 delta = this.getDeltaMovement();
-        double targetY = this.ascendHeld ? HOVER_UP_SPEED : this.descendHeld ? -HOVER_DOWN_SPEED : 0.0;
+        double targetY;
+        if (this.ascendHeld) {
+            targetY = HOVER_UP_SPEED;
+        } else if (this.descendHeld) {
+            targetY = -HOVER_DOWN_SPEED;
+        } else {
+            targetY = HOVER_BOB_AMPLITUDE * Math.sin(2.0 * Math.PI * this.tickCount / HOVER_BOB_PERIOD);
+        }
         double newY = delta.y + (targetY - delta.y) * HOVER_RESPONSE;
         this.setDeltaMovement(delta.x * AIR_DRAG, newY, delta.z * AIR_DRAG);
         this.move(MoverType.SELF, this.getDeltaMovement());
@@ -252,7 +263,11 @@ public class PegasusEntity extends Horse {
         double moveHorLength = movement.horizontalDistance();
         double gravity = this.getEffectiveGravity();
         double liftForce = Mth.square(Math.cos(leanAngle));
-        movement = movement.add(0.0, gravity * (-1.0 + liftForce * 0.75), 0.0);
+        double gravityEffect = gravity * (-1.0 + liftForce * 0.75);
+        if (gravityEffect < 0.0) {
+            gravityEffect *= GLIDE_DESCENT_SLOW;
+        }
+        movement = movement.add(0.0, gravityEffect, 0.0);
         if (movement.y < 0.0 && lookHorLength > 0.0) {
             double convert = movement.y * -0.1 * liftForce;
             movement = movement.add(lookAngle.x * convert / lookHorLength, convert, lookAngle.z * convert / lookHorLength);
@@ -260,6 +275,9 @@ public class PegasusEntity extends Horse {
         if (leanAngle < 0.0F && lookHorLength > 0.0) {
             double convert = moveHorLength * -Mth.sin(leanAngle) * 0.04;
             movement = movement.add(-lookAngle.x * convert / lookHorLength, convert * 3.2, -lookAngle.z * convert / lookHorLength);
+            if (movement.y < -0.05) {
+                movement = movement.add(0.0, GLIDE_WING_PUSH, 0.0);
+            }
         }
         if (lookHorLength > 0.0) {
             movement = movement.add(
