@@ -11,6 +11,7 @@ import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.equine.Horse;
 import net.minecraft.world.entity.animal.equine.Variant;
 import net.minecraft.world.entity.animal.equine.Markings;
@@ -104,7 +105,7 @@ public class PegasusEntity extends Horse {
     private static final double HOVER_UP_SPEED = 0.2625;
     private static final double HOVER_DOWN_SPEED = 0.35;
     private static final double HOVER_RESPONSE = 0.2;
-    private static final float HOVER_SPEED_MULT = 3.0F;
+    private static final float HOVER_SPEED_MULT = 1.5F;
     private static final double AIR_DRAG = 0.91;
     private static final double GLIDE_DOWN_SPEED = 0.6;
     private static final double TAKEOFF_IMPULSE = 0.4;
@@ -220,6 +221,11 @@ public class PegasusEntity extends Horse {
     }
 
     @Override
+    public boolean canJump() {
+        return !this.isFlying() && super.canJump();
+    }
+
+    @Override
     protected Vec2 getRiddenRotation(LivingEntity controller) {
         if (this.isFlying()) {
             return new Vec2(controller.getXRot(), controller.getYRot());
@@ -257,12 +263,17 @@ public class PegasusEntity extends Horse {
         }
     }
 
+    private double getHoverAscendSpeed() {
+        double jumpStrength = this.getAttributeValue(Attributes.JUMP_STRENGTH);
+        return HOVER_UP_SPEED * Mth.clamp(jumpStrength / 0.7, 0.5, 1.5);
+    }
+
     private void travelHover(Vec3 input) {
         this.moveRelative(this.getFlyingSpeed() * HOVER_SPEED_MULT, new Vec3(input.x, 0.0, input.z));
         Vec3 delta = this.getDeltaMovement();
         double targetY;
         if (this.ascendHeld) {
-            targetY = HOVER_UP_SPEED;
+            targetY = this.getHoverAscendSpeed();
         } else if (this.descendHeld) {
             targetY = -HOVER_DOWN_SPEED;
         } else {
