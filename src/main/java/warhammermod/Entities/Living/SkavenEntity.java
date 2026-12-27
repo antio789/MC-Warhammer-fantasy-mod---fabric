@@ -22,9 +22,9 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.monster.CrossbowAttackMob;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.monster.PatrollingMonster;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownLingeringPotion;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -57,7 +57,7 @@ import warhammermod.utils.functions;
 
 import static warhammermod.utils.reference.*;
 
-public class SkavenEntity extends PatrollingMonster implements CrossbowAttackMob {
+public class SkavenEntity extends Raider implements CrossbowAttackMob {
 
     public enum State {
         ATTACKING,
@@ -251,12 +251,12 @@ public class SkavenEntity extends PatrollingMonster implements CrossbowAttackMob
     }
 
     /**
-     * Only the patrol spawner should create leaders: vanilla
+     * Random natural spawns should not become leaders: vanilla
      * PatrollingMonster.finalizeSpawn gives ANY non-patrol spawn (incl. spawn eggs)
      * a 6% chance to become a patrol leader and equips the ominous banner in the
      * HEAD slot - that's why egg-spawned skaven sometimes had a banner without being
-     * stormvermin. SkavenPatrolSpawner calls setPatrolLeader(true) directly, which
-     * doesn't go through canBeLeader, so captains still work.
+     * stormvermin. Patrols and raid waves set the leader flag directly, so captains
+     * still work.
      */
     @Override
     public boolean canBeLeader() {
@@ -273,6 +273,10 @@ public class SkavenEntity extends PatrollingMonster implements CrossbowAttackMob
         }
         this.applyTypeLoadout(world, difficultyIn);
         return super.finalizeSpawn(world, difficultyIn, reason, spawnDataIn);
+    }
+
+    @Override
+    public void applyRaidBuffs(ServerLevel level, int wave, boolean bonus) {
     }
 
     /**
@@ -439,6 +443,11 @@ public class SkavenEntity extends PatrollingMonster implements CrossbowAttackMob
      */
     @Override
     protected SoundEvent getAmbientSound() {
+        return WHRegistry.ratambient;
+    }
+
+    @Override
+    public SoundEvent getCelebrateSound() {
         return WHRegistry.ratambient;
     }
 
