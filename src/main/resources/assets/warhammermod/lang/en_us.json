@@ -61,5 +61,8 @@
   "entity.warhammermod.skaven": "Skaven",
   "entity.warhammermod.pegasus": "Pegasus",
   "entity.warhammermod.dwarf": "Dwarf",
+  "item.warhammermod.skaven_ominous_bottle": "Skaven Ominous Bottle",
+  "effect.warhammermod.skaven_bad_omen": "Skaven Bad Omen",
+  "effect.warhammermod.skaven_raid_omen": "Skaven Raid Omen",
   "tag.item.warhammermod.no_sweeping_weapon": "Non-Sweeping Weapons"
 }

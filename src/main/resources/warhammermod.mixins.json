@@ -6,7 +6,10 @@
   "mixins": [
     "JezzailScopeMixin",
     "HalberdThrustSwingMixin",
-    "SkavenRaidMixin"
+    "SkavenRaidMixin",
+    "SkavenRaidsMixin",
+    "SkavenServerPlayerMixin",
+    "SkavenOminousBottleMixin"
   ],
   "client": [
     "client.JezzailFovMixin",

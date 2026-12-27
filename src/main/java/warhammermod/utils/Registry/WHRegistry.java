@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.event.registry.FabricRegistryBuilder;
 import net.fabricmc.fabric.api.event.registry.RegistryAttribute;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -12,6 +13,8 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.animal.equine.Horse;
 import warhammermod.Entities.Living.AImanager.Data.DwarfProfessionRecord;
@@ -25,6 +28,8 @@ import warhammermod.Items.Ammocomponent;
 import warhammermod.Items.firecomponent;
 import warhammermod.utils.reference;
 import warhammermod.world.EntitySpawning;
+import warhammermod.world.SkavenBadOmenMobEffect;
+import warhammermod.world.SkavenRaidOmenMobEffect;
 
 public class WHRegistry {
 
@@ -33,8 +38,11 @@ public class WHRegistry {
     public static final DataComponentType<Boolean> HALBERD_THRUST = DataComponentType.<Boolean>builder().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build();
 
     public static final SimpleParticleType WARP = FabricParticleTypes.simple();
+    public static Holder<MobEffect> SKAVEN_BAD_OMEN;
+    public static Holder<MobEffect> SKAVEN_RAID_OMEN;
 
     public static void initialize() {
+        registereffects();
         registercomponents();
         registersounds();
         registersensors();
@@ -47,6 +55,13 @@ public class WHRegistry {
 
     public static void registerparticles() {
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, reference.location("warp_particle"), WARP);
+    }
+
+    public static void registereffects() {
+        SKAVEN_BAD_OMEN = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, reference.location("skaven_bad_omen"),
+                new SkavenBadOmenMobEffect().withSoundOnAdded(SoundEvents.APPLY_EFFECT_BAD_OMEN));
+        SKAVEN_RAID_OMEN = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, reference.location("skaven_raid_omen"),
+                new SkavenRaidOmenMobEffect().withSoundOnAdded(SoundEvents.APPLY_EFFECT_RAID_OMEN));
     }
 
     public static void registercomponents() {

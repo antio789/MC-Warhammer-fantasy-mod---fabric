@@ -60,7 +60,7 @@
                             "function": "minecraft:set_ominous_bottle_amplifier"
                         }
                     ],
-                    "name": "minecraft:ominous_bottle"
+                    "name": "warhammermod:skaven_ominous_bottle"
                 }
             ],
             "rolls": 1.0

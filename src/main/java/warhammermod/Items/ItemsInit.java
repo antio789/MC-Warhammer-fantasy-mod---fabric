@@ -3,6 +3,7 @@ package warhammermod.Items;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -21,6 +22,8 @@ import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.world.item.component.Consumable;
+import net.minecraft.world.item.component.Consumables;
+import net.minecraft.world.item.component.OminousBottleAmplifier;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import warhammermod.Items.melee.DaggerTemplate;
 import warhammermod.Items.melee.HalberdTemplate;
@@ -56,6 +59,10 @@ public class ItemsInit {
                                     new MobEffectInstance(MobEffects.STRENGTH, 120, 0),
                                     new MobEffectInstance(MobEffects.NAUSEA, 220, 1))))
                             .build())));
+
+    public static final Item SKAVEN_OMINOUS_BOTTLE = register("skaven_ominous_bottle", properties -> new Item(properties.rarity(Rarity.UNCOMMON)
+            .component(DataComponents.CONSUMABLE, Consumables.OMINOUS_BOTTLE)
+            .component(DataComponents.OMINOUS_BOTTLE_AMPLIFIER, new OminousBottleAmplifier(0))));
 
     //basic items
     public static final Item Cartridge = register("cartridge", Item::new);
@@ -141,6 +148,7 @@ public class ItemsInit {
                         .build());
         CreativeModeTabEvents.modifyOutputEvent(WARHAMMER_TAB).register(output -> {
             output.accept(new ItemStack(BEER));
+            output.accept(new ItemStack(SKAVEN_OMINOUS_BOTTLE));
             output.accept(new ItemStack(Cartridge));
             output.accept(new ItemStack(Warpstone));
             output.accept(new ItemStack(shotShell));
