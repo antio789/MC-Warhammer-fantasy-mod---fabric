@@ -236,6 +236,11 @@ public class SkavenEntity extends Raider implements CrossbowAttackMob {
 
     /** set when the type came from NBT (e.g. /summon ... {SkavenType:"ratling gunner"}) */
     private boolean typeSetByNbt;
+    private SkavenTypeRecord raidType;
+
+    public void setRaidType(SkavenTypeRecord type) {
+        this.raidType = type;
+    }
 
     /**
      * Equipment/goals/attributes, applied exactly once at spawn time from
@@ -268,6 +273,8 @@ public class SkavenEntity extends Raider implements CrossbowAttackMob {
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficultyIn, EntitySpawnReason reason, @Nullable SpawnGroupData spawnDataIn) {
         if (this.isPatrolLeader()) {
             setSkavenType(SkavenTypeRecord.STORMVERMIN);
+        } else if (this.raidType != null) {
+            setSkavenType(this.raidType);
         } else if (!this.typeSetByNbt) {
             setSkavenType(getrandomtype());
         }
