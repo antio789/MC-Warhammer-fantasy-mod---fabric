@@ -1,0 +1,19 @@
+{
+  "structures": [
+    {
+      "structure": "warhammermod:dwarf_village",
+      "weight": 5
+    },
+    {
+      "structure": "warhammermod:dwarf_village_underground",
+      "weight": 7
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 16,
+    "separation": 7,
+    "frequency": 0.9481481481481481,
+    "salt": 1546206481
+  }
+}

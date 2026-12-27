@@ -1,29 +1,38 @@
 package warhammermod;
 
 import net.fabricmc.api.ModInitializer;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvent;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.server.level.ServerPlayer;
+import warhammermod.world.SkavenPatrolSpawner;
+import warhammermod.Entities.Living.PegasusEntity;
+import warhammermod.network.PegasusCrashPayload;
+
+import warhammermod.Enchantements.ModEnchantements;
 import warhammermod.Items.ItemsInit;
 import warhammermod.utils.Registry.Entityinit;
 import warhammermod.utils.Registry.WHRegistry;
-import warhammermod.world.Spawn;
-
 
 public class mainInit implements ModInitializer {
     @Override
     public void onInitialize() {
-        // This code runs as soon as Minecraft is in a mod-load-ready state.
-        // However, some things (like resources) may still be uninitialized.
-        // Proceed with mild caution.
         ItemsInit.registeritems();
         Entityinit.initializeEntities();
-        WHRegistry.registerattributes();
-        WHRegistry.registersounds();
-        WHRegistry.registersensors();
-        WHRegistry.registerprofessions();
-        WHRegistry.registerProcessors();
-        WHRegistry.registerStructures();
-        Spawn.addEntitySpawn();
-    }
+        WHRegistry.initialize();
+        ModEnchantements.initialize();
 
+        SkavenPatrolSpawner skavenPatrolSpawner = new SkavenPatrolSpawner();
+        ServerTickEvents.START_LEVEL_TICK.register(level -> skavenPatrolSpawner.tick(level, level.isSpawningMonsters()));
+
+        PayloadTypeRegistry.serverboundPlay().register(PegasusCrashPayload.TYPE, PegasusCrashPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(PegasusCrashPayload.TYPE, (payload, context) -> {
+            ServerPlayer player = context.player();
+            context.server().execute(() -> {
+                if (player != null && player.getVehicle() instanceof PegasusEntity pegasus) {
+                    pegasus.hurt(pegasus.damageSources().flyIntoWall(), payload.damage());
+                }
+            });
+        });
+    }
 }
